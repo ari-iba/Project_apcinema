@@ -1,0 +1,15 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <ViewSettingsDialog
+        id="sortDialog"
+        title="{i18n>sortTitle}"
+        confirm=".onSortConfirm">
+        <sortItems>
+            <!-- The key is the path of the property to sort by -->
+            <ViewSettingsItem key="title" text="{i18n>movieTitle}" selected="true" />
+            <ViewSettingsItem key="duration" text="{i18n>duration}" />
+            <ViewSettingsItem key="rating/avgRating" text="{i18n>averageRating}" />
+        </sortItems>
+    </ViewSettingsDialog>
+</core:FragmentDefinition>

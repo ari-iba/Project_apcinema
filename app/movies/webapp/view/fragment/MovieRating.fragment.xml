@@ -1,0 +1,21 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <!-- Used in the movie list and on the detail page; the binding context is a movie -->
+    <!-- sapUiTinyMarginEnd is a standard SAPUI5 margin class -->
+    <HBox alignItems="Center" wrap="Wrap">
+        <RatingIndicator
+            value="{rating/avgRating}"
+            visible="{= %{rating/reviewCount} > 0 }"
+            displayOnly="true"
+            iconSize="1rem"
+            class="sapUiTinyMarginEnd" />
+        <Text text="{
+            parts: [
+                { path: 'rating/avgRating', targetType: 'any' },
+                { path: 'rating/reviewCount', targetType: 'any' }
+            ],
+            formatter: '.formatter.rating'
+        }" />
+    </HBox>
+</core:FragmentDefinition>

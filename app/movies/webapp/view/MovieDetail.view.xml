@@ -1,0 +1,101 @@
+<mvc:View controllerName="apcinema.movies.controller.MovieDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m">
+    <Page
+        id="detailPage"
+        title="{i18n>movieDetailTitle}"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+        <ObjectHeader id="movieHeader" title="{title}">
+            <attributes>
+                <ObjectAttribute title="{i18n>genre}" text="{genre/name}" />
+                <ObjectAttribute title="{i18n>language}" text="{language/name}" />
+                <ObjectAttribute title="{i18n>duration}" text="{
+                    path: 'duration',
+                    targetType: 'any',
+                    formatter: '.formatter.duration'
+                }" />
+                <ObjectAttribute title="{i18n>ageRating}" text="{ageRating/name}" />
+            </attributes>
+        </ObjectHeader>
+
+        <!-- A Text shows the whole synopsis; an ObjectAttribute cuts it off -->
+        <Panel headerText="{i18n>synopsis}">
+            <Text text="{synopsis}" />
+        </Panel>
+
+        <Table
+            id="screeningsTable"
+            noDataText="{i18n>noScreenings}"
+            items="{
+                path: 'screenings',
+                sorter: { path: 'startTime' }
+            }">
+            <headerToolbar>
+                <OverflowToolbar>
+                    <Title text="{i18n>screeningsTitle}" />
+                </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+                <Column><Text text="{i18n>hall}" /></Column>
+                <Column><Text text="{i18n>date}" /></Column>
+                <Column><Text text="{i18n>startTime}" /></Column>
+                <Column><Text text="{i18n>endTime}" /></Column>
+            </columns>
+            <items>
+                <ColumnListItem>
+                    <cells>
+                        <Text text="{hall/name}" />
+                        <Text text="{
+                            path: 'startTime',
+                            type: 'sap.ui.model.odata.type.DateTimeOffset',
+                            formatOptions: { pattern: 'dd/MM/yyyy' }
+                        }" />
+                        <Text text="{
+                            path: 'startTime',
+                            type: 'sap.ui.model.odata.type.DateTimeOffset',
+                            formatOptions: { pattern: 'HH:mm' }
+                        }" />
+                        <Text text="{
+                            path: 'endTime',
+                            type: 'sap.ui.model.odata.type.DateTimeOffset',
+                            formatOptions: { pattern: 'HH:mm' }
+                        }" />
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
+
+        <List
+            id="reviewsList"
+            noDataText="{i18n>noReviews}"
+            items="{
+                path: 'reviews',
+                sorter: { path: 'createdAt', descending: true }
+            }">
+            <headerToolbar>
+                <OverflowToolbar>
+                    <Title text="{i18n>reviewsTitle}" />
+                    <ToolbarSpacer />
+                    <Label text="{i18n>averageRating}" showColon="true" />
+                    <core:Fragment fragmentName="apcinema.movies.view.fragment.MovieRating" type="XML" />
+                </OverflowToolbar>
+            </headerToolbar>
+            <CustomListItem>
+                <!-- sapUiSmallMargin is a standard SAPUI5 margin class -->
+                <VBox class="sapUiSmallMargin">
+                    <RatingIndicator value="{rating}" displayOnly="true" iconSize="1rem" />
+                    <Text text="{comment}" visible="{= !!%{comment} }" />
+                    <!-- precision: createdAt also contains milliseconds -->
+                    <ObjectAttribute title="{reviewerName}" text="{
+                        path: 'createdAt',
+                        type: 'sap.ui.model.odata.type.DateTimeOffset',
+                        constraints: { precision: 7 },
+                        formatOptions: { pattern: 'dd/MM/yyyy' }
+                    }" />
+                </VBox>
+            </CustomListItem>
+        </List>
+    </Page>
+</mvc:View>

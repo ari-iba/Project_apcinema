@@ -1,6 +1,70 @@
 <mvc:View controllerName="apcinema.movies.controller.MovieList"
     xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
     xmlns="sap.m">
     <Page id="page" title="{i18n>title}">
+        <Table
+            id="moviesTable"
+            growing="true"
+            noDataText="{i18n>noMovies}"
+            items="{
+                path: '/Movies',
+                sorter: { path: 'title' }
+            }">
+            <headerToolbar>
+                <OverflowToolbar>
+                    <Title text="{i18n>moviesTitle}" />
+                    <ToolbarSpacer />
+                    <SearchField
+                        id="searchField"
+                        width="15rem"
+                        placeholder="{i18n>searchPlaceholder}"
+                        liveChange=".onFilter" />
+                    <Select
+                        id="genreFilter"
+                        change=".onFilter"
+                        items="{filters>/genres}">
+                        <core:Item key="{filters>code}" text="{filters>name}" />
+                    </Select>
+                    <Select
+                        id="languageFilter"
+                        change=".onFilter"
+                        items="{filters>/languages}">
+                        <core:Item key="{filters>code}" text="{filters>name}" />
+                    </Select>
+                    <Button
+                        id="resetButton"
+                        text="{i18n>resetFilters}"
+                        press=".onResetFilters" />
+                    <Button
+                        id="sortButton"
+                        icon="sap-icon://sort"
+                        tooltip="{i18n>sortTooltip}"
+                        press=".onSortPress" />
+                </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+                <Column><Text text="{i18n>movieTitle}" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>genre}" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>language}" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>duration}" /></Column>
+                <Column><Text text="{i18n>averageRating}" /></Column>
+            </columns>
+            <items>
+                <ColumnListItem type="Navigation" press=".onMoviePress" vAlign="Middle">
+                    <cells>
+                        <ObjectIdentifier title="{title}" />
+                        <Text text="{genre/name}" />
+                        <Text text="{language/name}" />
+                        <Text text="{
+                            path: 'duration',
+                            targetType: 'any',
+                            formatter: '.formatter.duration'
+                        }" />
+                        <core:Fragment fragmentName="apcinema.movies.view.fragment.MovieRating" type="XML" />
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
     </Page>
 </mvc:View>
