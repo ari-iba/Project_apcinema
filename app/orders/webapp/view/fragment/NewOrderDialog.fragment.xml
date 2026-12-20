@@ -18,11 +18,11 @@
             <WizardStep id="customerStep" title="{i18n>customerStep}" validated="false">
                 <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1" columnsXL="1">
                     <Label text="{i18n>customer}" required="true" />
-                    <Select
-                        id="customerSelect"
-                        forceSelection="false"
+                    <ComboBox
+                        id="customerComboBox"
                         selectedKey="{newOrder>/customer_ID}"
-                        change=".onStepChange"
+                        valueStateText="{i18n>invalidCustomer}"
+                        change=".onCustomerChange"
                         items="{
                             path: '/Customers',
                             sorter: { path: 'lastName' },
@@ -30,7 +30,7 @@
                             events: { createCompleted: '.onCustomerCreateCompleted' }
                         }">
                         <core:Item key="{ID}" text="{firstName} {lastName}" />
-                    </Select>
+                    </ComboBox>
                 </form:SimpleForm>
                 <Panel
                     id="newCustomerPanel"
@@ -63,15 +63,15 @@
                         selected="{newOrder>/snacksOnly}"
                         select=".onSnacksOnlySelect" />
                     <Label text="{i18n>movie}" required="true" />
-                    <Select
-                        id="movieSelect"
-                        forceSelection="false"
+                    <ComboBox
+                        id="movieComboBox"
                         enabled="{= !${newOrder>/snacksOnly} }"
                         selectedKey="{newOrder>/movie_ID}"
+                        valueStateText="{i18n>invalidMovie}"
                         change=".onMovieChange"
                         items="{ path: '/Movies', sorter: { path: 'title' }, templateShareable: false }">
                         <core:Item key="{ID}" text="{title}" />
-                    </Select>
+                    </ComboBox>
                 </form:SimpleForm>
                 <Table
                     id="screeningTable"
@@ -194,7 +194,6 @@
                         </ColumnListItem>
                     </items>
                 </Table>
-                <MessageStrip text="{i18n>pricesByServer}" showIcon="true" class="sapUiSmallMarginTop" />
             </WizardStep>
         </Wizard>
         <endButton>

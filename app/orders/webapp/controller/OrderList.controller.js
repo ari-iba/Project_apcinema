@@ -5,11 +5,14 @@ sap.ui.define([
     "sap/ui/model/Sorter",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/Messaging",
+    "sap/ui/core/library",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
     "../model/formatter"
-], (Controller, Filter, FilterOperator, Sorter, JSONModel, Messaging, MessageBox, MessageToast, formatter) => {
+], (Controller, Filter, FilterOperator, Sorter, JSONModel, Messaging, coreLibrary, MessageBox, MessageToast, formatter) => {
     "use strict";
+
+    const ValueState = coreLibrary.ValueState;
 
     return Controller.extend("apcinema.orders.controller.OrderList", {
         formatter: formatter,
@@ -95,7 +98,20 @@ sap.ui.define([
                 name: "apcinema.orders.view.fragment.NewOrderDialog"
             });
             const oDialog = await this._pOrderDialog;
+            this.byId("customerComboBox").setFilterFunction(this._containsFilter);
+            this.byId("movieComboBox").setFilterFunction(this._containsFilter);
             oDialog.open();
+        },
+
+        // Finds the typed text anywhere in the item, not only at the start
+        _containsFilter(sTerm, oItem) {
+            return oItem.getText().toLowerCase().includes(sTerm.toLowerCase());
+        },
+
+        // Free text that is not in the list gives no selected key
+        _checkComboBox(oComboBox) {
+            const bInvalid = !oComboBox.getSelectedKey() && !!oComboBox.getValue();
+            oComboBox.setValueState(bInvalid ? ValueState.Error : ValueState.None);
         },
 
         async _readItems(sPath, oSorter, sSelect) {
@@ -116,7 +132,8 @@ sap.ui.define([
             this.byId("newOrderDialog").close();
         },
 
-        onStepChange() {
+        onCustomerChange(oEvent) {
+            this._checkComboBox(oEvent.getSource());
             this._validateSteps();
         },
 
@@ -125,7 +142,7 @@ sap.ui.define([
             const oPanel = this.byId("newCustomerPanel");
             const oCustomer = oModel.getProperty("/newCustomer");
 
-            const oContext = this.byId("customerSelect").getBinding("items").create({
+            const oContext = this.byId("customerComboBox").getBinding("items").create({
                 firstName: oCustomer.firstName.trim(),
                 lastName: oCustomer.lastName.trim(),
                 email: oCustomer.email.trim()
@@ -142,6 +159,7 @@ sap.ui.define([
             oPanel.setBusy(false);
             oPanel.setExpanded(false);
             oModel.setProperty("/customer_ID", oContext.getProperty("ID"));
+            this.byId("customerComboBox").setValueState(ValueState.None);
             oModel.setProperty("/newCustomer", { firstName: "", lastName: "", email: "" });
             MessageToast.show(this._getText("customerAdded"));
             this._validateSteps();
@@ -156,21 +174,28 @@ sap.ui.define([
         },
 
         onSnacksOnlySelect() {
+            const oComboBox = this.byId("movieComboBox");
+
             this.getView().getModel("newOrder").setProperty("/movie_ID", "");
+            oComboBox.setValue("");
+            oComboBox.setValueState(ValueState.None);
             this._clearScreening();
         },
 
-        onMovieChange() {
+        onMovieChange(oEvent) {
             const sMovieId = this.getView().getModel("newOrder").getProperty("/movie_ID");
             const oBinding = this.byId("screeningTable").getBinding("items");
 
-            // Only the future screenings of the chosen movie
-            oBinding.filter([
-                new Filter("movie_ID", FilterOperator.EQ, sMovieId),
-                new Filter("startTime", FilterOperator.GT, new Date().toISOString())
-            ]);
-            if (oBinding.isSuspended()) {
-                oBinding.resume();
+            this._checkComboBox(oEvent.getSource());
+            if (sMovieId) {
+                // Only the future screenings of the chosen movie
+                oBinding.filter([
+                    new Filter("movie_ID", FilterOperator.EQ, sMovieId),
+                    new Filter("startTime", FilterOperator.GT, new Date().toISOString())
+                ]);
+                if (oBinding.isSuspended()) {
+                    oBinding.resume();
+                }
             }
             this._clearScreening();
         },
