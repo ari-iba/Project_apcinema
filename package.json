@@ -12,7 +12,8 @@
   },
   "scripts": {
     "start": "cds-serve",
-    "watch-movies": "cds watch --open apcinema.movies/index.html?sap-ui-xx-viewCache=false --livereload false"
+    "watch-movies": "cds watch --open apcinema.movies/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-orders": "cds watch --open apcinema.orders/index.html?sap-ui-xx-viewCache=false --livereload false"
   },
   "private": true,
   "workspaces": [
