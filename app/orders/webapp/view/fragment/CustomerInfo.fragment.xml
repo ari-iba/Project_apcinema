@@ -4,5 +4,12 @@
     <Panel headerText="{i18n>customer}">
         <ObjectAttribute title="{i18n>name}" text="{customer/firstName} {customer/lastName}" />
         <ObjectAttribute title="{i18n>email}" text="{customer/email}" />
+        <ObjectAttribute
+            title="{i18n>orderedOn}"
+            text="{
+                path: 'orderDate',
+                type: 'sap.ui.model.odata.type.DateTimeOffset',
+                formatOptions: { pattern: 'dd/MM/yyyy HH:mm' }
+            }" />
     </Panel>
 </core:FragmentDefinition>

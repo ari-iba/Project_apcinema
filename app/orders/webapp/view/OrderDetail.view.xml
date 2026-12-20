@@ -5,13 +5,20 @@
     <Page id="detailPage" title="{i18n>orderDetailTitle}">
         <ObjectHeader
             id="orderHeader"
-            title="{
-                path: 'orderDate',
-                type: 'sap.ui.model.odata.type.DateTimeOffset',
-                formatOptions: { pattern: 'dd/MM/yyyy HH:mm' }
-            }"
+            title="{= %{screening_ID} ? %{screening/movie/title} : %{i18n>snacksOnly} }"
             number="{totalAmount}"
             numberUnit="{currency_code}">
+            <attributes>
+                <ObjectAttribute title="{i18n>hall}" text="{screening/hall/name}" visible="{= !!%{screening_ID} }" />
+                <ObjectAttribute
+                    title="{i18n>startTime}"
+                    visible="{= !!%{screening_ID} }"
+                    text="{
+                        path: 'screening/startTime',
+                        type: 'sap.ui.model.odata.type.DateTimeOffset',
+                        formatOptions: { pattern: 'dd/MM/yyyy HH:mm' }
+                    }" />
+            </attributes>
             <statuses>
                 <ObjectStatus
                     text="{status/name}"
@@ -20,20 +27,6 @@
         </ObjectHeader>
 
         <core:Fragment fragmentName="apcinema.orders.view.fragment.CustomerInfo" type="XML" />
-
-        <Panel headerText="{i18n>screening}">
-            <ObjectAttribute title="{i18n>movie}" text="{screening/movie/title}" visible="{= !!%{screening_ID} }" />
-            <ObjectAttribute title="{i18n>hall}" text="{screening/hall/name}" visible="{= !!%{screening_ID} }" />
-            <ObjectAttribute
-                title="{i18n>startTime}"
-                visible="{= !!%{screening_ID} }"
-                text="{
-                    path: 'screening/startTime',
-                    type: 'sap.ui.model.odata.type.DateTimeOffset',
-                    formatOptions: { pattern: 'dd/MM/yyyy HH:mm' }
-                }" />
-            <Text text="{i18n>snacksOnly}" visible="{= !%{screening_ID} }" />
-        </Panel>
 
         <Table id="itemsTable" items="{items}">
             <headerToolbar>
