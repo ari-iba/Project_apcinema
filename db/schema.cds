@@ -56,7 +56,7 @@ entity Movies : cuid, managed {
 
 entity Screenings : cuid, managed {
   startTime : DateTime              @mandatory;
-  endTime   : DateTime              @readonly; 
+  endTime   : DateTime              @readonly; // calculated: startTime + movie duration
   movie     : Association to Movies @mandatory;
   hall      : Association to Halls  @mandatory  @assert.target;
 }
