@@ -442,3 +442,64 @@ Authorization: Basic {{username}}:{{password}}
 # @name Order_delete
 DELETE {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000102
 Authorization: Basic {{username}}:{{password}}
+
+
+### Stock: order 3 of the 80 Large popcorn -> 201
+# @name Stock_ok
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "items": [
+    {
+      "quantity": 3,
+      "product_ID": "60000000-0000-4000-8000-000000000002"
+    }
+  ]
+}
+
+
+### Stock: Large popcorn went down from 80 to 77 -> 200
+# @name Stock_after_order
+GET {{server}}/odata/v4/orders/Products/60000000-0000-4000-8000-000000000002
+Authorization: Basic {{username}}:{{password}}
+
+
+### Stock: order 6 Nachos, more than the stock -> 409
+# @name Stock_too_many
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "items": [
+    {
+      "quantity": 6,
+      "product_ID": "60000000-0000-4000-8000-000000000005"
+    }
+  ]
+}
+
+
+### Stock: 40 + 40 Large popcorn on two lines, together too many -> 409
+# @name Stock_two_lines
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "items": [
+    {
+      "quantity": 40,
+      "product_ID": "60000000-0000-4000-8000-000000000002"
+    },
+    {
+      "quantity": 40,
+      "product_ID": "60000000-0000-4000-8000-000000000002"
+    }
+  ]
+}

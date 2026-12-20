@@ -18,6 +18,15 @@ async function readFreeSeats(screeningIDs) {
   return freeSeats;
 }
 
+// Adds up the quantity per product: { <product ID>: <quantity> }
+function countProducts(items) {
+  const quantities = {};
+  for (const item of items.filter(item => item.product_ID)) {
+    quantities[item.product_ID] = (quantities[item.product_ID] ?? 0) + item.quantity;
+  }
+  return quantities;
+}
+
 export class OrderService extends cds.ApplicationService {
   init() {
     const { Orders, OrderItems, Screenings, TicketTypes, Products } = this.entities;
@@ -60,7 +69,15 @@ export class OrderService extends cds.ApplicationService {
         }
       }
 
-      // 3. Never trust the client: the prices come from the database
+      // 3. Check the stock of the snacks and drinks
+      for (const [productID, quantity] of Object.entries(countProducts(items))) {
+        const product = await SELECT.one.from(Products).where({ ID: productID });
+        if (product && quantity > product.stock) {
+          return req.reject(409, `Only ${product.stock} ${product.name} left in stock`, 'items');
+        }
+      }
+
+      // 4. Never trust the client: the prices come from the database
       let total = 0;
       for (const [index, item] of items.entries()) {
         const source = item.ticketType_code
@@ -75,6 +92,12 @@ export class OrderService extends cds.ApplicationService {
       }
       req.data.totalAmount = total.toFixed(2);
       req.data.currency_code = 'EUR';
+    });
+
+    this.after('CREATE', Orders, async (_, req) => {
+      for (const [productID, quantity] of Object.entries(countProducts(req.data.items))) {
+        await UPDATE(Products, productID).with({ stock: { '-=': quantity } });
+      }
     });
 
     // Orders are final: only the action pay() changes the status
