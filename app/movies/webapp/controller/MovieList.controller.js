@@ -4,8 +4,11 @@ sap.ui.define([
     "sap/ui/model/FilterOperator",
     "sap/ui/model/Sorter",
     "sap/ui/model/json/JSONModel",
+    "sap/ui/core/Messaging",
+    "sap/m/MessageBox",
+    "sap/m/MessageToast",
     "../model/formatter"
-], (Controller, Filter, FilterOperator, Sorter, JSONModel, formatter) => {
+], (Controller, Filter, FilterOperator, Sorter, JSONModel, Messaging, MessageBox, MessageToast, formatter) => {
     "use strict";
 
     return Controller.extend("apcinema.movies.controller.MovieList", {
@@ -15,6 +18,9 @@ sap.ui.define([
             this.getView().setModel(new JSONModel({ genres: [], languages: [] }), "filters");
             this._loadFilterItems("/Genres", "allGenres", "/genres");
             this._loadFilterItems("/Languages", "allLanguages", "/languages");
+
+            // UI state of the "New movie" dialog
+            this.getView().setModel(new JSONModel(), "newMovie");
 
             const oRouter = this.getOwnerComponent().getRouter();
             oRouter.getRoute("RouteMovieList").attachPatternMatched(this._onListMatched, this);
@@ -81,6 +87,80 @@ sap.ui.define([
             const { sortItem, sortDescending } = oEvent.getParameters();
             const oSorter = new Sorter(sortItem.getKey(), sortDescending);
             this.byId("moviesTable").getBinding("items").sort(oSorter);
+        },
+
+        async onNewMovie() {
+            // Start every time with an empty form
+            this.getView().getModel("newMovie").setData({
+                title: "", synopsis: "", duration: null,
+                genre_code: "", language_code: "", country_code: "", ageRating_code: "",
+                hall_ID: "", date: "", time: ""
+            });
+
+            this._pMovieDialog ??= this.loadFragment({
+                name: "apcinema.movies.view.fragment.NewMovieDialog"
+            });
+            const oDialog = await this._pMovieDialog;
+            oDialog.open();
+        },
+
+        async onSaveMovie() {
+            const oDialog = this.byId("newMovieDialog");
+            const oData = this.getView().getModel("newMovie").getData();
+
+            // "2027-06-05" + "20:00" is read as local time (Belgium) and sent in UTC:
+            // 20:00 in summer (UTC+2) becomes "2027-06-05T18:00:00.000Z"
+            const sStartTime = new Date(`${oData.date}T${oData.time}`).toISOString();
+
+            // Deep create: one POST with the movie and its first screening
+            const oContext = this.byId("moviesTable").getBinding("items").create({
+                title: oData.title,
+                synopsis: oData.synopsis,
+                duration: oData.duration,
+                genre_code: oData.genre_code,
+                language_code: oData.language_code,
+                country_code: oData.country_code,
+                ageRating_code: oData.ageRating_code,
+                screenings: [{ hall_ID: oData.hall_ID, startTime: sStartTime }]
+            });
+            oDialog.setBusy(true);
+
+            try {
+                await oContext.created();
+            } catch {
+                // Rejected only when the movie was deleted, see onMovieCreateCompleted
+                return;
+            }
+
+            oDialog.setBusy(false);
+            oDialog.close();
+            const oBundle = this.getOwnerComponent().getModel("i18n").getResourceBundle();
+            MessageToast.show(oBundle.getText("movieCreated"));
+            this.getOwnerComponent().getRouter().navTo("RouteMovieDetail", {
+                movieId: oContext.getProperty("ID")
+            });
+        },
+
+        // Runs after every answer of the backend to a create; created() is not
+        // rejected when the backend refuses the movie, so errors are handled here
+        onMovieCreateCompleted(oEvent) {
+            if (oEvent.getParameter("success")) {
+                return;
+            }
+
+            const oBundle = this.getOwnerComponent().getModel("i18n").getResourceBundle();
+            const aMessages = Messaging.getMessageModel().getData();
+            const sText = aMessages.map(oMessage => oMessage.getMessage()).join("\n");
+            MessageBox.error(sText || oBundle.getText("movieSaveFailed"));
+            Messaging.removeAllMessages();
+
+            // Remove the refused movie, otherwise UI5 sends it again with the next request
+            oEvent.getParameter("context").delete();
+            this.byId("newMovieDialog").setBusy(false);
+        },
+
+        onCancelMovie() {
+            this.byId("newMovieDialog").close();
         },
 
         onMoviePress(oEvent) {

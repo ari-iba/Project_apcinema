@@ -9,7 +9,8 @@
             noDataText="{i18n>noMovies}"
             items="{
                 path: '/Movies',
-                sorter: { path: 'title' }
+                sorter: { path: 'title' },
+                events: { createCompleted: '.onMovieCreateCompleted' }
             }">
             <headerToolbar>
                 <OverflowToolbar>
@@ -66,5 +67,18 @@
                 </ColumnListItem>
             </items>
         </Table>
+
+        <!-- Same footer as on the detail page: transparent, button on the right -->
+        <footer>
+            <OverflowToolbar design="Transparent">
+                <ToolbarSpacer />
+                <Button
+                    id="newMovieButton"
+                    text="{i18n>newMovie}"
+                    icon="sap-icon://add"
+                    type="Emphasized"
+                    press=".onNewMovie" />
+            </OverflowToolbar>
+        </footer>
     </Page>
 </mvc:View>
