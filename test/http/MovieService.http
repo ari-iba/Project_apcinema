@@ -468,6 +468,45 @@ Authorization: Basic {{username}}:{{password}}
 }
 
 
+### Create a movie with an empty list of screenings -> 400
+# @name Movie_create_empty_screenings
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Empty Screenings",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": []
+}
+
+
+### Create a movie 10 minutes after the end of a screening in the same hall (Test Movie ends at 19:40) -> 409
+# @name Movie_same_hall_10_minutes
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Ten Minutes Later",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-01T19:50:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    }
+  ]
+}
+
+
 ### Change the title of a movie -> 200
 # @name Movie_change_title
 PATCH {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000101
