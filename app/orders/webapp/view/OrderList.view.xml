@@ -9,7 +9,8 @@
             noDataText="{i18n>noOrders}"
             items="{
                 path: '/Orders',
-                sorter: { path: 'orderDate', descending: true }
+                sorter: { path: 'orderDate', descending: true },
+                events: { createCompleted: '.onOrderCreateCompleted' }
             }">
             <headerToolbar>
                 <OverflowToolbar>
@@ -35,7 +36,8 @@
                         id="newOrderButton"
                         text="{i18n>newOrder}"
                         icon="sap-icon://add"
-                        type="Emphasized" />
+                        type="Emphasized"
+                        press=".onNewOrder" />
                 </OverflowToolbar>
             </headerToolbar>
             <columns>

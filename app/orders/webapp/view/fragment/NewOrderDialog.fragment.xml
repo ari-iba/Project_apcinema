@@ -1,0 +1,204 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+
+    <Dialog
+        id="newOrderDialog"
+        title="{i18n>newOrder}"
+        contentWidth="60rem"
+        contentHeight="40rem"
+        verticalScrolling="false"
+        afterClose=".onNewOrderAfterClose">
+        <Wizard
+            id="newOrderWizard"
+            finishButtonText="{i18n>placeOrder}"
+            complete=".onPlaceOrder">
+
+            <WizardStep id="customerStep" title="{i18n>customerStep}" validated="false">
+                <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1" columnsXL="1">
+                    <Label text="{i18n>customer}" required="true" />
+                    <Select
+                        id="customerSelect"
+                        forceSelection="false"
+                        selectedKey="{newOrder>/customer_ID}"
+                        change=".onStepChange"
+                        items="{
+                            path: '/Customers',
+                            sorter: { path: 'lastName' },
+                            templateShareable: false,
+                            events: { createCompleted: '.onCustomerCreateCompleted' }
+                        }">
+                        <core:Item key="{ID}" text="{firstName} {lastName}" />
+                    </Select>
+                </form:SimpleForm>
+                <Panel
+                    id="newCustomerPanel"
+                    headerText="{i18n>newCustomer}"
+                    expandable="true"
+                    expanded="false">
+                    <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1" columnsXL="1">
+                        <Label text="{i18n>firstName}" required="true" />
+                        <Input value="{newOrder>/newCustomer/firstName}" valueLiveUpdate="true" maxLength="50" />
+                        <Label text="{i18n>lastName}" required="true" />
+                        <Input value="{newOrder>/newCustomer/lastName}" valueLiveUpdate="true" maxLength="50" />
+                        <Label text="{i18n>email}" required="true" />
+                        <Input value="{newOrder>/newCustomer/email}" valueLiveUpdate="true" maxLength="100" type="Email" />
+                        <Label />
+                        <Button
+                            id="addCustomerButton"
+                            text="{i18n>addCustomer}"
+                            enabled="{= !!${newOrder>/newCustomer/firstName} &amp;&amp; !!${newOrder>/newCustomer/lastName} &amp;&amp; !!${newOrder>/newCustomer/email} }"
+                            press=".onAddCustomer" />
+                    </form:SimpleForm>
+                </Panel>
+            </WizardStep>
+
+            <WizardStep id="screeningStep" title="{i18n>screeningStep}" validated="false">
+                <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1" columnsXL="1">
+                    <Label />
+                    <CheckBox
+                        id="snacksOnlyCheckBox"
+                        text="{i18n>snacksOnlyNoScreening}"
+                        selected="{newOrder>/snacksOnly}"
+                        select=".onSnacksOnlySelect" />
+                    <Label text="{i18n>movie}" required="true" />
+                    <Select
+                        id="movieSelect"
+                        forceSelection="false"
+                        enabled="{= !${newOrder>/snacksOnly} }"
+                        selectedKey="{newOrder>/movie_ID}"
+                        change=".onMovieChange"
+                        items="{ path: '/Movies', sorter: { path: 'title' }, templateShareable: false }">
+                        <core:Item key="{ID}" text="{title}" />
+                    </Select>
+                </form:SimpleForm>
+                <Table
+                    id="screeningTable"
+                    mode="SingleSelectLeft"
+                    visible="{= !${newOrder>/snacksOnly} &amp;&amp; !!${newOrder>/movie_ID} }"
+                    noDataText="{i18n>noFutureScreenings}"
+                    selectionChange=".onScreeningSelect"
+                    items="{
+                        path: '/Screenings',
+                        sorter: { path: 'startTime' },
+                        suspended: true,
+                        templateShareable: false
+                    }">
+                    <columns>
+                        <Column><Text text="{i18n>hall}" /></Column>
+                        <Column><Text text="{i18n>date}" /></Column>
+                        <Column><Text text="{i18n>time}" /></Column>
+                        <Column hAlign="End"><Text text="{i18n>freeSeats}" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{hall/name}" />
+                                <Text text="{ path: 'startTime', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { pattern: 'dd/MM/yyyy' } }" />
+                                <Text text="{ path: 'startTime', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { pattern: 'HH:mm' } }" />
+                                <Text text="{freeSeats}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </WizardStep>
+
+            <WizardStep id="itemsStep" title="{i18n>itemsStep}" validated="false">
+                <MessageStrip
+                    text="{i18n>noScreeningNoTickets}"
+                    visible="{= !${newOrder>/screening_ID} }"
+                    showIcon="true"
+                    class="sapUiSmallMarginBottom" />
+                <MessageStrip
+                    text="{newOrder>/seatsError}"
+                    type="Error"
+                    visible="{= !!${newOrder>/seatsError} }"
+                    showIcon="true"
+                    class="sapUiSmallMarginBottom" />
+                <Table
+                    id="ticketTable"
+                    headerText="{i18n>tickets}"
+                    items="{ path: 'newOrder>/tickets', templateShareable: false }">
+                    <columns>
+                        <Column><Text text="{i18n>ticketType}" /></Column>
+                        <Column hAlign="End"><Text text="{i18n>unitPrice}" /></Column>
+                        <Column hAlign="End"><Text text="{i18n>quantity}" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem vAlign="Middle">
+                            <cells>
+                                <Text text="{newOrder>name}" />
+                                <ObjectNumber number="{newOrder>price}" unit="{newOrder>currency_code}" />
+                                <StepInput
+                                    value="{newOrder>quantity}"
+                                    min="0"
+                                    enabled="{= !!${newOrder>/screening_ID} }"
+                                    change=".onQuantityChange" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+                <Table
+                    id="productTable"
+                    headerText="{i18n>snacks}"
+                    class="sapUiMediumMarginTop"
+                    items="{ path: 'newOrder>/products', templateShareable: false }">
+                    <columns>
+                        <Column><Text text="{i18n>product}" /></Column>
+                        <Column hAlign="End"><Text text="{i18n>unitPrice}" /></Column>
+                        <Column hAlign="End"><Text text="{i18n>stock}" /></Column>
+                        <Column hAlign="End"><Text text="{i18n>quantity}" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem vAlign="Middle">
+                            <cells>
+                                <Text text="{newOrder>name}" />
+                                <ObjectNumber number="{newOrder>price}" unit="{newOrder>currency_code}" />
+                                <ObjectNumber number="{newOrder>stock}" state="{= ${newOrder>stock} > 0 ? 'None' : 'Error' }" />
+                                <StepInput
+                                    value="{newOrder>quantity}"
+                                    min="0"
+                                    max="{newOrder>stock}"
+                                    enabled="{= ${newOrder>stock} > 0 }"
+                                    change=".onQuantityChange" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </WizardStep>
+
+            <WizardStep id="overviewStep" title="{i18n>overviewStep}" activate=".onOverviewActivate">
+                <Table
+                    id="overviewTable"
+                    items="{ path: 'newOrder>/lines', templateShareable: false }">
+                    <columns>
+                        <Column><Text text="{i18n>item}" /></Column>
+                        <Column hAlign="End"><Text text="{i18n>quantity}" /></Column>
+                        <Column hAlign="End"><Text text="{i18n>unitPrice}" /></Column>
+                        <Column hAlign="End">
+                            <Text text="{i18n>subtotal}" />
+                            <footer>
+                                <ObjectNumber number="{newOrder>/total}" unit="{newOrder>/currency_code}" emphasized="true" />
+                            </footer>
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{newOrder>name}" />
+                                <Text text="{newOrder>quantity}" />
+                                <ObjectNumber number="{newOrder>price}" unit="{newOrder>currency_code}" />
+                                <ObjectNumber number="{newOrder>subtotal}" unit="{newOrder>currency_code}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+                <MessageStrip text="{i18n>pricesByServer}" showIcon="true" class="sapUiSmallMarginTop" />
+            </WizardStep>
+        </Wizard>
+        <endButton>
+            <Button text="{i18n>cancel}" press=".onCancelNewOrder" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>
