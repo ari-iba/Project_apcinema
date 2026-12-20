@@ -503,3 +503,69 @@ Authorization: Basic {{username}}:{{password}}
     }
   ]
 }
+
+
+### Screening with a ticket and a snack (12.50 + 2.50 = 15.00) -> 201
+# @name Screening_with_ticket
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "screening_ID": "30000000-0000-4000-8000-000000000010",
+  "items": [
+    {
+      "quantity": 1,
+      "ticketType_code": "STANDARD"
+    },
+    {
+      "quantity": 1,
+      "product_ID": "60000000-0000-4000-8000-000000000004"
+    }
+  ]
+}
+
+
+### Screening with only snacks, no tickets -> 400
+# @name Screening_only_snacks
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "screening_ID": "30000000-0000-4000-8000-000000000010",
+  "items": [
+    {
+      "quantity": 1,
+      "product_ID": "60000000-0000-4000-8000-000000000004"
+    }
+  ]
+}
+
+
+### Preparation: create a customer without orders -> 201
+# @name Customer_create
+POST {{server}}/odata/v4/orders/Customers
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "50000000-0000-4000-8000-000000000101",
+  "firstName": "Test",
+  "lastName": "Customer",
+  "email": "test.customer@example.com"
+}
+
+
+### Delete a customer without orders -> 204
+# @name Customer_delete_ok
+DELETE {{server}}/odata/v4/orders/Customers/50000000-0000-4000-8000-000000000101
+Authorization: Basic {{username}}:{{password}}
+
+
+### Delete a customer with orders -> 409
+# @name Customer_delete_orders
+DELETE {{server}}/odata/v4/orders/Customers/50000000-0000-4000-8000-000000000001
+Authorization: Basic {{username}}:{{password}}

@@ -29,7 +29,7 @@ function countProducts(items) {
 
 export class OrderService extends cds.ApplicationService {
   init() {
-    const { Orders, OrderItems, Screenings, TicketTypes, Products } = this.entities;
+    const { Orders, OrderItems, Customers, Screenings, TicketTypes, Products } = this.entities;
 
     this.before('CREATE', Orders, async req => {
       const { items, screening_ID } = req.data;
@@ -50,6 +50,9 @@ export class OrderService extends cds.ApplicationService {
 
       // 2. Check the screening, only needed for tickets
       const tickets = items.filter(item => item.ticketType_code);
+      if (tickets.length === 0 && screening_ID) {
+        return req.reject(400, 'A screening is only needed for tickets', 'screening_ID');
+      }
       if (tickets.length > 0) {
         if (!screening_ID) {
           return req.reject(400, 'Choose a screening for the tickets', 'screening_ID');
@@ -106,6 +109,14 @@ export class OrderService extends cds.ApplicationService {
     });
     this.before(['CREATE', 'UPDATE', 'DELETE'], OrderItems, req => {
       return req.reject(409, 'The items of an order cannot be changed');
+    });
+
+    this.before('DELETE', Customers, async req => {
+      const customer = await SELECT.one.from(req.subject);
+      if (!customer) return; // CAP answers with 404
+
+      const order = await SELECT.one.from(Orders).where({ customer_ID: customer.ID });
+      if (order) return req.reject(409, 'A customer with orders cannot be deleted');
     });
 
     this.on('pay', Orders, async req => {
