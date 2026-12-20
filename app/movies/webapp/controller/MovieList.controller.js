@@ -12,13 +12,11 @@ sap.ui.define([
         formatter: formatter,
 
         onInit() {
-            // Items of the genre and language filters, filled once when the view is created
             this.getView().setModel(new JSONModel({ genres: [], languages: [] }), "filters");
             this._loadFilterItems("/Genres", "allGenres", "/genres");
             this._loadFilterItems("/Languages", "allLanguages", "/languages");
         },
 
-        // Reads a code list from the OData service and puts "All ..." (key "") in front of it
         async _loadFilterItems(sEntitySet, sAllTextKey, sTargetPath) {
             const oComponent = this.getOwnerComponent();
             const oBundle = oComponent.getModel("i18n").getResourceBundle();
@@ -33,7 +31,6 @@ sap.ui.define([
             this.getView().getModel("filters").setProperty(sTargetPath, aItems);
         },
 
-        // Used by the search field and both filters, so they always work together
         onFilter() {
             const aFilters = [];
             const sQuery = this.byId("searchField").getValue().trim();
@@ -55,11 +52,9 @@ sap.ui.define([
                 aFilters.push(new Filter("language_code", FilterOperator.EQ, sLanguage));
             }
 
-            // Filters on different properties are combined with AND
             this.byId("moviesTable").getBinding("items").filter(aFilters);
         },
 
-        // Empty search field and "All ..." in both filters; the sort order stays
         onResetFilters() {
             this.byId("searchField").setValue("");
             this.byId("genreFilter").setSelectedKey("");
@@ -68,7 +63,6 @@ sap.ui.define([
         },
 
         async onSortPress() {
-            // Load the dialog once and reuse it afterwards
             this._pSortDialog ??= this.loadFragment({
                 name: "apcinema.movies.view.fragment.SortDialog"
             });

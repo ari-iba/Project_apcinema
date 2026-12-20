@@ -1,6 +1,8 @@
 <mvc:View controllerName="apcinema.movies.controller.MovieDetail"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m">
     <Page
         id="detailPage"
@@ -67,27 +69,42 @@
             </items>
         </Table>
 
-        <List
+        <f:GridList
             id="reviewsList"
             noDataText="{i18n>noReviews}"
             items="{
                 path: 'reviews',
-                sorter: { path: 'createdAt', descending: true }
+                sorter: { path: 'createdAt', descending: true },
+                events: { createCompleted: '.onReviewCreateCompleted' }
             }">
-            <headerToolbar>
+            <f:headerToolbar>
                 <OverflowToolbar>
                     <Title text="{i18n>reviewsTitle}" />
                     <ToolbarSpacer />
                     <Label text="{i18n>averageRating}" showColon="true" />
                     <core:Fragment fragmentName="apcinema.movies.view.fragment.MovieRating" type="XML" />
                 </OverflowToolbar>
-            </headerToolbar>
-            <CustomListItem>
-                <!-- sapUiSmallMargin is a standard SAPUI5 margin class -->
+            </f:headerToolbar>
+            <f:customLayout>
+                <grid:GridResponsiveLayout>
+                    <grid:layoutS>
+                        <grid:GridSettings gridTemplateColumns="1fr" gridGap="0.5rem" />
+                    </grid:layoutS>
+                    <grid:layoutM>
+                        <grid:GridSettings gridTemplateColumns="repeat(2, 1fr)" gridGap="0.5rem" />
+                    </grid:layoutM>
+                    <grid:layoutL>
+                        <grid:GridSettings gridTemplateColumns="repeat(4, 1fr)" gridGap="0.5rem" />
+                    </grid:layoutL>
+                    <grid:layoutXL>
+                        <grid:GridSettings gridTemplateColumns="repeat(4, 1fr)" gridGap="0.5rem" />
+                    </grid:layoutXL>
+                </grid:GridResponsiveLayout>
+            </f:customLayout>
+            <f:GridListItem>
                 <VBox class="sapUiSmallMargin">
                     <RatingIndicator value="{rating}" displayOnly="true" iconSize="1rem" />
                     <Text text="{comment}" visible="{= !!%{comment} }" />
-                    <!-- precision: createdAt also contains milliseconds -->
                     <ObjectAttribute title="{reviewerName}" text="{
                         path: 'createdAt',
                         type: 'sap.ui.model.odata.type.DateTimeOffset',
@@ -95,7 +112,19 @@
                         formatOptions: { pattern: 'dd/MM/yyyy' }
                     }" />
                 </VBox>
-            </CustomListItem>
-        </List>
+            </f:GridListItem>
+        </f:GridList>
+
+        <footer>
+            <OverflowToolbar design="Transparent">
+                <ToolbarSpacer />
+                <Button
+                    id="addReviewButton"
+                    text="{i18n>addReview}"
+                    icon="sap-icon://add"
+                    type="Emphasized"
+                    press=".onAddReview" />
+            </OverflowToolbar>
+        </footer>
     </Page>
 </mvc:View>

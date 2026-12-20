@@ -1,0 +1,36 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Dialog
+        id="addReviewDialog"
+        title="{i18n>addReviewTitle}"
+        contentWidth="25rem">
+        <VBox class="sapUiSmallMargin">
+            <Label text="{i18n>reviewerName}" labelFor="reviewerNameInput" required="true" />
+            <Input
+                id="reviewerNameInput"
+                value="{review>/reviewerName}"
+                valueLiveUpdate="true"
+                maxLength="100" />
+            <Label text="{i18n>rating}" labelFor="ratingInput" required="true" />
+            <RatingIndicator id="ratingInput" value="{review>/rating}" maxValue="5" />
+            <Label text="{i18n>comment}" labelFor="commentInput" />
+            <TextArea
+                id="commentInput"
+                value="{review>/comment}"
+                rows="4"
+                width="100%"
+                maxLength="1000" />
+        </VBox>
+        <beginButton>
+            <Button
+                text="{i18n>save}"
+                type="Emphasized"
+                enabled="{= !!${review>/reviewerName} &amp;&amp; ${review>/rating} > 0 }"
+                press=".onSaveReview" />
+        </beginButton>
+        <endButton>
+            <Button text="{i18n>cancel}" press=".onCancelReview" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>
