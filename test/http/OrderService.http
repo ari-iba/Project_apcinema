@@ -1,0 +1,203 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### Orders
+# @name Orders_GET
+GET {{server}}/odata/v4/orders/Orders
+Authorization: Basic {{username}}:{{password}}
+
+
+### Orders
+# @name Orders_POST
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "29457876-dc24-4739-982b-cb2646796301",
+  "currency": {
+    "code": "380"
+  },
+  "customer": {
+    "ID": "28037912-0554-4af0-9d76-4eab7df6cb61"
+  },
+  "screening": {
+    "ID": "15641090-db16-4092-814e-9e4186305f90"
+  },
+  "items": [
+    {
+      "ID": "13322817-8a7b-4e55-8e66-60094d9e29be",
+      "quantity": 74,
+      "unitPrice": 3589643.01,
+      "subtotal": 9447074.62,
+      "ticketType": {
+        "code": "TicketTypes-14029551"
+      },
+      "product": {
+        "ID": "20407545-841f-4782-8770-30ed53c0e764"
+      }
+    },
+    {
+      "ID": "13322818-a89e-4497-9f5c-06303ee4a3d1",
+      "quantity": 32,
+      "unitPrice": 2229504.79,
+      "subtotal": 6422290.68,
+      "ticketType": {
+        "code": "TicketTypes-1940554"
+      },
+      "product": {
+        "ID": "26146610-6acf-4491-9bcb-5654f04c839b"
+      }
+    }
+  ]
+}
+
+
+### Orders
+# @name Orders_PATCH
+PATCH {{server}}/odata/v4/orders/Orders/29457876-dc24-4739-982b-cb2646796301
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "29457876-dc24-4739-982b-cb2646796301",
+  "currency": {
+    "code": "380"
+  },
+  "customer": {
+    "ID": "28037912-0554-4af0-9d76-4eab7df6cb61"
+  },
+  "screening": {
+    "ID": "15641090-db16-4092-814e-9e4186305f90"
+  },
+  "items": [
+    {
+      "ID": "13322817-8a7b-4e55-8e66-60094d9e29be",
+      "quantity": 74,
+      "unitPrice": 3589643.01,
+      "subtotal": 9447074.62,
+      "ticketType": {
+        "code": "TicketTypes-14029551"
+      },
+      "product": {
+        "ID": "20407545-841f-4782-8770-30ed53c0e764"
+      }
+    },
+    {
+      "ID": "13322818-a89e-4497-9f5c-06303ee4a3d1",
+      "quantity": 32,
+      "unitPrice": 2229504.79,
+      "subtotal": 6422290.68,
+      "ticketType": {
+        "code": "TicketTypes-1940554"
+      },
+      "product": {
+        "ID": "26146610-6acf-4491-9bcb-5654f04c839b"
+      }
+    }
+  ]
+}
+
+
+### Orders
+# @name Orders_DELETE
+DELETE {{server}}/odata/v4/orders/Orders/29457876-dc24-4739-982b-cb2646796301
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Currencies
+# @name Currencies_GET
+GET {{server}}/odata/v4/orders/Currencies
+Authorization: Basic {{username}}:{{password}}
+
+
+### Customers
+# @name Customers_GET
+GET {{server}}/odata/v4/orders/Customers
+Authorization: Basic {{username}}:{{password}}
+
+
+### Customers
+# @name Customers_POST
+POST {{server}}/odata/v4/orders/Customers
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "28037912-0554-4af0-9d76-4eab7df6cb61",
+  "firstName": "firstName-2803791",
+  "lastName": "lastName-2803791",
+  "email": "email-2803791"
+}
+
+
+### Customers
+# @name Customers_PATCH
+PATCH {{server}}/odata/v4/orders/Customers/28037912-0554-4af0-9d76-4eab7df6cb61
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "28037912-0554-4af0-9d76-4eab7df6cb61",
+  "firstName": "firstName-2803791",
+  "lastName": "lastName-2803791",
+  "email": "email-2803791"
+}
+
+
+### Customers
+# @name Customers_DELETE
+DELETE {{server}}/odata/v4/orders/Customers/28037912-0554-4af0-9d76-4eab7df6cb61
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Screenings
+# @name Screenings_GET
+GET {{server}}/odata/v4/orders/Screenings
+Authorization: Basic {{username}}:{{password}}
+
+
+### Movies
+# @name Movies_GET
+GET {{server}}/odata/v4/orders/Movies
+Authorization: Basic {{username}}:{{password}}
+
+
+### Halls
+# @name Halls_GET
+GET {{server}}/odata/v4/orders/Halls
+Authorization: Basic {{username}}:{{password}}
+
+
+### OrderStatus
+# @name OrderStatus_GET
+GET {{server}}/odata/v4/orders/OrderStatus
+Authorization: Basic {{username}}:{{password}}
+
+
+### TicketTypes
+# @name TicketTypes_GET
+GET {{server}}/odata/v4/orders/TicketTypes
+Authorization: Basic {{username}}:{{password}}
+
+
+### Products
+# @name Products_GET
+GET {{server}}/odata/v4/orders/Products
+Authorization: Basic {{username}}:{{password}}
+
+
+### Orders with customer and items (ticket type or product)
+# @name Orders_with_items
+GET {{server}}/odata/v4/orders/Orders?$expand=customer,items($expand=ticketType,product)
+Authorization: Basic {{username}}:{{password}}
+
+
+### Orders with only snacks (no screening)
+# @name Orders_only_snacks
+GET {{server}}/odata/v4/orders/Orders?$filter=screening_ID eq null&$expand=items($expand=product)
+Authorization: Basic {{username}}:{{password}}

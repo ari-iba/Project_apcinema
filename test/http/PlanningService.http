@@ -1,0 +1,76 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### Screenings
+# @name Screenings_GET
+GET {{server}}/odata/v4/planning/Screenings
+Authorization: Basic {{username}}:{{password}}
+
+
+### Screenings
+# @name Screenings_POST
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "26671467-9259-4eb0-9e03-93d7117cea58",
+  "startTime": "2009-05-18T00:00:00.000Z",
+  "movie": {
+    "ID": "21280249-5cc4-44e4-96d6-896dc3bded82"
+  },
+  "hall": {
+    "ID": "31234220-d017-41de-b450-e8513d24b8c1"
+  }
+}
+
+
+### Screenings
+# @name Screenings_PATCH
+PATCH {{server}}/odata/v4/planning/Screenings/26671467-9259-4eb0-9e03-93d7117cea58
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "26671467-9259-4eb0-9e03-93d7117cea58",
+  "startTime": "2009-05-18T00:00:00.000Z",
+  "movie": {
+    "ID": "21280249-5cc4-44e4-96d6-896dc3bded82"
+  },
+  "hall": {
+    "ID": "31234220-d017-41de-b450-e8513d24b8c1"
+  }
+}
+
+
+### Screenings
+# @name Screenings_DELETE
+DELETE {{server}}/odata/v4/planning/Screenings/26671467-9259-4eb0-9e03-93d7117cea58
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Movies
+# @name Movies_GET
+GET {{server}}/odata/v4/planning/Movies
+Authorization: Basic {{username}}:{{password}}
+
+
+### Halls
+# @name Halls_GET
+GET {{server}}/odata/v4/planning/Halls
+Authorization: Basic {{username}}:{{password}}
+
+
+### Screenings with movie and hall
+# @name Screenings_with_movie_and_hall
+GET {{server}}/odata/v4/planning/Screenings?$expand=movie,hall&$orderby=startTime asc
+Authorization: Basic {{username}}:{{password}}
+
+
+### Number of screenings per hall
+# @name Screenings_per_hall
+GET {{server}}/odata/v4/planning/Screenings?$apply=groupby((hall/name),aggregate($count as screeningCount))
+Authorization: Basic {{username}}:{{password}}
