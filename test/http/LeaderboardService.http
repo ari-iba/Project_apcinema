@@ -1,0 +1,70 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### Leaderboard, best movie first -> 200
+# @name Leaderboard_by_rank
+GET {{server}}/odata/v4/leaderboard/Leaderboard?$orderby=rank asc
+Authorization: Basic {{username}}:{{password}}
+
+
+### Top 3 -> 200
+# @name Leaderboard_top_3
+GET {{server}}/odata/v4/leaderboard/Leaderboard?$orderby=rank asc&$top=3
+Authorization: Basic {{username}}:{{password}}
+
+
+### Same average (4.5): Inside Out (4 reviews) before Close (2 reviews) -> 200
+# @name Leaderboard_tie
+GET {{server}}/odata/v4/leaderboard/Leaderboard?$filter=avgRating eq 4.5&$orderby=rank asc
+Authorization: Basic {{username}}:{{password}}
+
+
+### Movies without reviews: rating empty, 0 reviews, last rank -> 200
+# @name Leaderboard_no_reviews
+GET {{server}}/odata/v4/leaderboard/Leaderboard?$filter=reviewCount eq 0
+Authorization: Basic {{username}}:{{password}}
+
+
+### Sorted by occupancy, highest first -> 200
+# @name Leaderboard_by_occupancy
+GET {{server}}/odata/v4/leaderboard/Leaderboard?$orderby=occupancy desc
+Authorization: Basic {{username}}:{{password}}
+
+
+### The leaderboard is read-only -> 405
+# @name Leaderboard_read_only
+POST {{server}}/odata/v4/leaderboard/Leaderboard
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Test"
+}
+
+
+### Movie list with average rating, sorted by rating -> 200
+# @name Movies_by_rating
+GET {{server}}/odata/v4/movies/Movies?$select=title&$expand=rating&$orderby=rating/avgRating desc
+Authorization: Basic {{username}}:{{password}}
+
+
+### Add a review of 5 for My Octopus Teacher -> 201
+# @name Leaderboard_new_review
+POST {{server}}/odata/v4/movies/Reviews
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "rating": 5,
+  "comment": "Amazing images.",
+  "reviewerName": "Lena",
+  "movie_ID": "20000000-0000-4000-8000-000000000006"
+}
+
+
+### My Octopus Teacher now has rating 5 and 1 review -> 200
+# @name Leaderboard_after_review
+GET {{server}}/odata/v4/leaderboard/Leaderboard/20000000-0000-4000-8000-000000000006
+Authorization: Basic {{username}}:{{password}}

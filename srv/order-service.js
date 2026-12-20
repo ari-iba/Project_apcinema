@@ -1,7 +1,6 @@
 import cds from '@sap/cds';
 import { hasStarted } from './screening-rules.js';
 
-// Returns the free seats per screening: { <screening ID>: <number of free seats> }
 async function readFreeSeats(screeningIDs) {
   const { Screenings, OrderItems } = cds.entities('apcinema');
 
@@ -18,7 +17,6 @@ async function readFreeSeats(screeningIDs) {
   return freeSeats;
 }
 
-// Adds up the quantity per product: { <product ID>: <quantity> }
 function countProducts(items) {
   const quantities = {};
   for (const item of items.filter(item => item.product_ID)) {
@@ -38,7 +36,6 @@ export class OrderService extends cds.ApplicationService {
         return req.reject(400, 'An order needs at least one item', 'items');
       }
 
-      // 1. Check every item
       for (const [index, item] of items.entries()) {
         if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
           return req.reject(400, 'The quantity must be a whole number greater than 0', `items/${index}/quantity`);
@@ -48,7 +45,6 @@ export class OrderService extends cds.ApplicationService {
         }
       }
 
-      // 2. Check the screening, only needed for tickets
       const tickets = items.filter(item => item.ticketType_code);
       if (tickets.length === 0 && screening_ID) {
         return req.reject(400, 'A screening is only needed for tickets', 'screening_ID');
@@ -72,7 +68,6 @@ export class OrderService extends cds.ApplicationService {
         }
       }
 
-      // 3. Check the stock of the snacks and drinks
       for (const [productID, quantity] of Object.entries(countProducts(items))) {
         const product = await SELECT.one.from(Products).where({ ID: productID });
         if (product && quantity > product.stock) {
@@ -80,7 +75,6 @@ export class OrderService extends cds.ApplicationService {
         }
       }
 
-      // 4. Never trust the client: the prices come from the database
       let total = 0;
       for (const [index, item] of items.entries()) {
         const source = item.ticketType_code
@@ -103,7 +97,6 @@ export class OrderService extends cds.ApplicationService {
       }
     });
 
-    // Orders are final: only the action pay() changes the status
     this.before(['UPDATE', 'DELETE'], Orders, req => {
       return req.reject(409, 'An order cannot be changed or deleted');
     });
@@ -113,8 +106,7 @@ export class OrderService extends cds.ApplicationService {
 
     this.before('DELETE', Customers, async req => {
       const customer = await SELECT.one.from(req.subject);
-      if (!customer) return; // CAP answers with 404
-
+      if (!customer) return; 
       const order = await SELECT.one.from(Orders).where({ customer_ID: customer.ID });
       if (order) return req.reject(409, 'A customer with orders cannot be deleted');
     });
