@@ -300,3 +300,302 @@ Authorization: Basic {{username}}:{{password}}
 # @name Movies_by_title
 GET {{server}}/odata/v4/movies/Movies?$orderby=title asc
 Authorization: Basic {{username}}:{{password}}
+
+
+### Create a movie with its first screening -> 201
+# @name Movie_create_ok
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "20000000-0000-4000-8000-000000000101",
+  "title": "Test Movie",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "ID": "30000000-0000-4000-8000-000000000101",
+      "startTime": "2027-06-01T18:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    }
+  ]
+}
+
+
+### Create a movie without a screening -> 400
+# @name Movie_create_no_screening
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "No Screening",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL"
+}
+
+
+### endTime is start time + 100 minutes (19:40) -> 200
+# @name Movie_end_time
+GET {{server}}/odata/v4/movies/Screenings/30000000-0000-4000-8000-000000000101?$select=startTime,endTime
+Authorization: Basic {{username}}:{{password}}
+
+
+### Create a movie with a screening in the past -> 400
+# @name Movie_create_past
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Past Screening",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2026-12-01T18:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    }
+  ]
+}
+
+
+### Two screenings in one request, same hall, 25 minutes between -> 201
+# @name Movie_request_gap_25
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "20000000-0000-4000-8000-000000000102",
+  "title": "Break of 25 Minutes",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-02T18:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    },
+    {
+      "startTime": "2027-06-02T20:05:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    }
+  ]
+}
+
+
+### Two screenings in one request, same hall, 24 minutes between -> 409
+# @name Movie_request_gap_24
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Break of 24 Minutes",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-03T18:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    },
+    {
+      "startTime": "2027-06-03T20:04:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    }
+  ]
+}
+
+
+### Create a movie at the same time in another hall -> 201
+# @name Movie_other_hall
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "20000000-0000-4000-8000-000000000103",
+  "title": "Other Hall",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-01T18:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000002"
+    }
+  ]
+}
+
+
+### Create a movie at the same time in the same hall -> 409
+# @name Movie_same_hall
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Same Hall",
+  "duration": 100,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-01T18:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    }
+  ]
+}
+
+
+### Change the title of a movie -> 200
+# @name Movie_change_title
+PATCH {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000101
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Test Movie (new title)"
+}
+
+
+### Change screenings via a movie -> 400
+# @name Movie_change_screenings
+PATCH {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000101
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "screenings": [
+    {
+      "startTime": "2027-06-10T18:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000001"
+    }
+  ]
+}
+
+
+### Change the duration of a movie without future screenings (Mad Max) -> 200
+# @name Movie_duration_ok
+PATCH {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000004
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "duration": 121
+}
+
+
+### Change the duration of a movie with future screenings -> 409
+# @name Movie_duration_future
+PATCH {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000101
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "duration": 110
+}
+
+
+### Delete a movie with only future screenings and no orders -> 204
+# @name Movie_delete_ok
+DELETE {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000101
+Authorization: Basic {{username}}:{{password}}
+
+
+### Delete a movie with a past screening (Mad Max) -> 409
+# @name Movie_delete_past
+DELETE {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000004
+Authorization: Basic {{username}}:{{password}}
+
+
+### Delete a movie with orders for a future screening (My Octopus Teacher) -> 409
+# @name Movie_delete_orders
+DELETE {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000006
+Authorization: Basic {{username}}:{{password}}
+
+
+### Create a movie of 600 minutes (maximum) -> 201
+# @name Movie_duration_max
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Very Long Movie",
+  "duration": 600,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-05T08:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000004"
+    }
+  ]
+}
+
+
+### Create a movie of 601 minutes -> 400
+# @name Movie_duration_too_long
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Too Long Movie",
+  "duration": 601,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-06T08:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000004"
+    }
+  ]
+}
+
+
+### Create a movie with a negative duration -> 400
+# @name Movie_duration_negative
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "title": "Negative Movie",
+  "duration": -5,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-06T08:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000004"
+    }
+  ]
+}

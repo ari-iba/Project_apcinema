@@ -43,7 +43,7 @@ entity Halls : cuid {
 entity Movies : cuid, managed {
   title      : String(150)               @mandatory;
   synopsis   : String(2000);
-  duration   : Integer                   @mandatory;
+  duration   : Integer                   @mandatory  @assert.range: [1, 600];
   genre      : Association to Genres     @mandatory  @assert.target;
   language   : Association to Languages  @mandatory  @assert.target;
   country    : Country                   @mandatory  @assert.target;

@@ -74,3 +74,221 @@ Authorization: Basic {{username}}:{{password}}
 # @name Screenings_per_hall
 GET {{server}}/odata/v4/planning/Screenings?$apply=groupby((hall/name),aggregate($count as screeningCount))
 Authorization: Basic {{username}}:{{password}}
+
+
+### Plan a screening of Inside Out (95 minutes, endTime 19:35) -> 201
+# @name Screening_create_ok
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "30000000-0000-4000-8000-000000000201",
+  "startTime": "2027-06-15T18:00:00Z",
+  "hall_ID": "10000000-0000-4000-8000-000000000001",
+  "movie_ID": "20000000-0000-4000-8000-000000000005"
+}
+
+
+### Plan a screening of an unknown movie -> 400
+# @name Screening_unknown_movie
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "startTime": "2027-06-16T18:00:00Z",
+  "hall_ID": "10000000-0000-4000-8000-000000000001",
+  "movie_ID": "20000000-0000-4000-8000-000000000999"
+}
+
+
+### Plan a screening in the past -> 400
+# @name Screening_past
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "startTime": "2026-12-01T18:00:00Z",
+  "hall_ID": "10000000-0000-4000-8000-000000000001",
+  "movie_ID": "20000000-0000-4000-8000-000000000005"
+}
+
+
+### Plan a screening in the same hall, 25 minutes after the previous one -> 201
+# @name Screening_gap_25
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "30000000-0000-4000-8000-000000000202",
+  "startTime": "2027-06-15T20:00:00Z",
+  "hall_ID": "10000000-0000-4000-8000-000000000001",
+  "movie_ID": "20000000-0000-4000-8000-000000000005"
+}
+
+
+### Plan a screening in the same hall, 24 minutes before the next one -> 409
+# @name Screening_gap_24
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "startTime": "2027-06-15T16:01:00Z",
+  "hall_ID": "10000000-0000-4000-8000-000000000001",
+  "movie_ID": "20000000-0000-4000-8000-000000000005"
+}
+
+
+### Plan the same movie at the same time in another hall -> 201
+# @name Screening_other_hall
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "30000000-0000-4000-8000-000000000203",
+  "startTime": "2027-06-15T18:00:00Z",
+  "hall_ID": "10000000-0000-4000-8000-000000000002",
+  "movie_ID": "20000000-0000-4000-8000-000000000005"
+}
+
+
+### Plan a screening at the same time in the same hall -> 409
+# @name Screening_same_hall
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "startTime": "2027-06-15T18:00:00Z",
+  "hall_ID": "10000000-0000-4000-8000-000000000001",
+  "movie_ID": "20000000-0000-4000-8000-000000000005"
+}
+
+
+### Move a future screening to 18:30 (new endTime 20:05) -> 200
+# @name Screening_move_ok
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000203
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "startTime": "2027-06-15T18:30:00Z"
+}
+
+
+### Move a screening to a moment when the hall is taken -> 409
+# @name Screening_move_taken
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000203
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "hall_ID": "10000000-0000-4000-8000-000000000001"
+}
+
+
+### Change a screening that has already started -> 409
+# @name Screening_change_started
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000001
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "startTime": "2027-06-20T18:00:00Z"
+}
+
+
+### Change the hall of a future screening without tickets -> 200
+# @name Screening_hall_no_tickets
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000203
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "hall_ID": "10000000-0000-4000-8000-000000000003"
+}
+
+
+### Change the movie of a screening without tickets (Paddington 2, new endTime 20:14) -> 200
+# @name Screening_movie_no_tickets
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000203
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "movie_ID": "20000000-0000-4000-8000-000000000007"
+}
+
+
+### Preparation: order 2 tickets for the screening in Hall 1 -> 201
+# @name Screening_order_tickets
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000001",
+  "screening_ID": "30000000-0000-4000-8000-000000000201",
+  "items": [
+    {
+      "quantity": 2,
+      "ticketType_code": "STANDARD"
+    }
+  ]
+}
+
+
+### Change the hall of a screening with tickets -> 409
+# @name Screening_hall_with_tickets
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000201
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "hall_ID": "10000000-0000-4000-8000-000000000004"
+}
+
+
+### Change the movie of a screening with tickets -> 409
+# @name Screening_movie_with_tickets
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000201
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "movie_ID": "20000000-0000-4000-8000-000000000007"
+}
+
+
+### Move a screening with tickets to 17:45 (new endTime 19:20) -> 200
+# @name Screening_move_with_tickets
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000201
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "startTime": "2027-06-15T17:45:00Z"
+}
+
+
+### Delete a future screening without orders -> 204
+# @name Screening_delete_ok
+DELETE {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000203
+Authorization: Basic {{username}}:{{password}}
+
+
+### Delete a screening that has already started -> 409
+# @name Screening_delete_started
+DELETE {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000001
+Authorization: Basic {{username}}:{{password}}
+
+
+### Delete a screening with orders -> 409
+# @name Screening_delete_orders
+DELETE {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000201
+Authorization: Basic {{username}}:{{password}}
