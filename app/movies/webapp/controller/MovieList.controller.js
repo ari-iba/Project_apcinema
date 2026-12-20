@@ -15,6 +15,13 @@ sap.ui.define([
             this.getView().setModel(new JSONModel({ genres: [], languages: [] }), "filters");
             this._loadFilterItems("/Genres", "allGenres", "/genres");
             this._loadFilterItems("/Languages", "allLanguages", "/languages");
+
+            const oRouter = this.getOwnerComponent().getRouter();
+            oRouter.getRoute("RouteMovieList").attachPatternMatched(this._onListMatched, this);
+        },
+
+        _onListMatched() {
+            this.byId("moviesTable").getBinding("items")?.refresh();
         },
 
         async _loadFilterItems(sEntitySet, sAllTextKey, sTargetPath) {

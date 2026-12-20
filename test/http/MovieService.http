@@ -638,3 +638,29 @@ Authorization: Basic {{username}}:{{password}}
     }
   ]
 }
+
+
+### Add a review with rating 0 (below the range 1-5) -> 400
+# @name Review_rating_0
+POST {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000005/reviews
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "rating": 0,
+  "comment": "Rating out of range.",
+  "reviewerName": "Tester"
+}
+
+
+### Add a review with rating 6 (above the range 1-5) -> 400
+# @name Review_rating_6
+POST {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000005/reviews
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "rating": 6,
+  "comment": "Rating out of range.",
+  "reviewerName": "Tester"
+}
