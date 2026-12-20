@@ -85,7 +85,7 @@ entity Products : cuid, managed {
 entity Orders : cuid, managed {
   orderDate   : DateTime                  @cds.on.insert: $now;
   totalAmount : Decimal(9, 2)             @readonly; 
-  currency    : Currency;
+  currency    : Currency                  @readonly; // always EUR, set by the server
   customer    : Association to Customers  @mandatory  @assert.target;
   screening   : Association to Screenings @assert.target;
   status      : Association to OrderStatus default 'DRAFT' @readonly;

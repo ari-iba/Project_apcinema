@@ -201,3 +201,244 @@ Authorization: Basic {{username}}:{{password}}
 # @name Orders_only_snacks
 GET {{server}}/odata/v4/orders/Orders?$filter=screening_ID eq null&$expand=items($expand=product)
 Authorization: Basic {{username}}:{{password}}
+
+
+### Order with only snacks, without a screening (2 x 3.50 + 5.50 = 12.50) -> 201
+# @name Order_snacks_ok
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "70000000-0000-4000-8000-000000000101",
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "items": [
+    {
+      "quantity": 2,
+      "product_ID": "60000000-0000-4000-8000-000000000003"
+    },
+    {
+      "quantity": 1,
+      "product_ID": "60000000-0000-4000-8000-000000000005"
+    }
+  ]
+}
+
+
+### Order without items -> 400
+# @name Order_no_items
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "items": []
+}
+
+
+### Order with quantity 0 -> 400
+# @name Order_quantity_zero
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "items": [
+    {
+      "quantity": 1,
+      "product_ID": "60000000-0000-4000-8000-000000000003"
+    },
+    {
+      "quantity": 0,
+      "product_ID": "60000000-0000-4000-8000-000000000005"
+    }
+  ]
+}
+
+
+### Item with a ticket type and a product -> 400
+# @name Order_item_both
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "screening_ID": "30000000-0000-4000-8000-000000000012",
+  "items": [
+    {
+      "quantity": 1,
+      "ticketType_code": "STANDARD",
+      "product_ID": "60000000-0000-4000-8000-000000000003"
+    }
+  ]
+}
+
+
+### Item without a ticket type and without a product -> 400
+# @name Order_item_none
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "items": [
+    {
+      "quantity": 1
+    }
+  ]
+}
+
+
+### Tickets without a screening -> 400
+# @name Order_no_screening
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "items": [
+    {
+      "quantity": 1,
+      "ticketType_code": "STANDARD"
+    }
+  ]
+}
+
+
+### Tickets for a screening that has already started -> 400
+# @name Order_started
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "screening_ID": "30000000-0000-4000-8000-000000000001",
+  "items": [
+    {
+      "quantity": 1,
+      "ticketType_code": "STANDARD"
+    }
+  ]
+}
+
+
+### Free seats of My Octopus Teacher in Hall 4 (40 - 35 = 5) -> 200
+# @name Screening_free_seats
+GET {{server}}/odata/v4/orders/Screenings/30000000-0000-4000-8000-000000000012?$expand=movie,hall
+Authorization: Basic {{username}}:{{password}}
+
+
+### 6 tickets with 5 free seats -> 409
+# @name Order_too_many_tickets
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "screening_ID": "30000000-0000-4000-8000-000000000012",
+  "items": [
+    {
+      "quantity": 4,
+      "ticketType_code": "STANDARD"
+    },
+    {
+      "quantity": 2,
+      "ticketType_code": "CHILD"
+    }
+  ]
+}
+
+
+### 5 tickets with 5 free seats (3 x 12.50 + 2 x 8.00 = 53.50) -> 201
+# @name Order_last_tickets
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "70000000-0000-4000-8000-000000000102",
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "screening_ID": "30000000-0000-4000-8000-000000000012",
+  "items": [
+    {
+      "quantity": 3,
+      "ticketType_code": "STANDARD"
+    },
+    {
+      "quantity": 2,
+      "ticketType_code": "CHILD"
+    }
+  ]
+}
+
+
+### Free seats after the last tickets (0) -> 200
+# @name Screening_free_seats_after
+GET {{server}}/odata/v4/orders/Screenings/30000000-0000-4000-8000-000000000012
+Authorization: Basic {{username}}:{{password}}
+
+
+### Wrong prices and status from the client are ignored (12.50, EUR, DRAFT) -> 201
+# @name Order_client_prices
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "70000000-0000-4000-8000-000000000103",
+  "customer_ID": "50000000-0000-4000-8000-000000000006",
+  "screening_ID": "30000000-0000-4000-8000-000000000009",
+  "totalAmount": 0.01,
+  "currency_code": "USD",
+  "status_code": "PAID",
+  "items": [
+    {
+      "quantity": 1,
+      "ticketType_code": "STANDARD",
+      "unitPrice": 0.01,
+      "subtotal": 0.01
+    }
+  ]
+}
+
+
+### Pay a DRAFT order -> 200
+# @name Order_pay_ok
+POST {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000101/OrderService.pay
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{}
+
+
+### Pay the same order again -> 409
+# @name Order_pay_twice
+POST {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000101/OrderService.pay
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{}
+
+
+### Change an order -> 409
+# @name Order_change
+PATCH {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000102
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "screening_ID": "30000000-0000-4000-8000-000000000009"
+}
+
+
+### Delete an order -> 409
+# @name Order_delete
+DELETE {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000102
+Authorization: Basic {{username}}:{{password}}
