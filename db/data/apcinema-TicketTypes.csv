@@ -1,0 +1,4 @@
+code,name,price,currency_code
+STANDARD,Standard,12.50,EUR
+STUDENT,Student,9.50,EUR
+CHILD,Child,8.00,EUR
