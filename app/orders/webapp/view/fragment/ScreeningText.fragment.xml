@@ -1,0 +1,16 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <VBox>
+        <Text text="{screening/movie/title}" visible="{= !!%{screening_ID} }" />
+        <Text
+            visible="{= !!%{screening_ID} }"
+            text="{
+                path: 'screening/startTime',
+                type: 'sap.ui.model.odata.type.DateTimeOffset',
+                formatOptions: { pattern: 'dd/MM/yyyy HH:mm' }
+            }" />
+        <Text text="{i18n>snacksOnly}" visible="{= !%{screening_ID} }" />
+    </VBox>
+</core:FragmentDefinition>

@@ -1,6 +1,67 @@
 <mvc:View controllerName="apcinema.orders.controller.OrderList"
     xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
     xmlns="sap.m">
     <Page id="page" title="{i18n>title}">
+        <Table
+            id="ordersTable"
+            growing="true"
+            noDataText="{i18n>noOrders}"
+            items="{
+                path: '/Orders',
+                sorter: { path: 'orderDate', descending: true }
+            }">
+            <headerToolbar>
+                <OverflowToolbar>
+                    <Title text="{i18n>ordersTitle}" />
+                    <ToolbarSpacer />
+                    <SearchField
+                        id="searchField"
+                        width="12rem"
+                        placeholder="{i18n>searchPlaceholder}"
+                        liveChange=".onFilter" />
+                    <Select
+                        id="statusFilter"
+                        change=".onFilter"
+                        items="{filters>/statuses}">
+                        <core:Item key="{filters>code}" text="{filters>name}" />
+                    </Select>
+                    <Button
+                        id="sortButton"
+                        icon="sap-icon://sort"
+                        tooltip="{i18n>sortTooltip}"
+                        press=".onSortPress" />
+                    <Button
+                        id="newOrderButton"
+                        text="{i18n>newOrder}"
+                        icon="sap-icon://add"
+                        type="Emphasized" />
+                </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+                <Column><Text text="{i18n>orderDate}" /></Column>
+                <Column><Text text="{i18n>customer}" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>screening}" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>status}" /></Column>
+                <Column hAlign="End"><Text text="{i18n>total}" /></Column>
+            </columns>
+            <items>
+                <ColumnListItem type="Navigation" press=".onOrderPress" vAlign="Middle">
+                    <cells>
+                        <Text text="{
+                            path: 'orderDate',
+                            type: 'sap.ui.model.odata.type.DateTimeOffset',
+                            formatOptions: { pattern: 'dd/MM/yyyy HH:mm' }
+                        }" />
+                        <Text text="{customer/firstName} {customer/lastName}" />
+                        <core:Fragment fragmentName="apcinema.orders.view.fragment.ScreeningText" type="XML" />
+                        <ObjectStatus
+                            text="{status/name}"
+                            state="{ path: 'status/criticality', targetType: 'any', formatter: '.formatter.statusState' }" />
+                        <ObjectNumber number="{totalAmount}" unit="{currency_code}" />
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
     </Page>
 </mvc:View>

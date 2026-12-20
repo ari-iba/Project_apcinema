@@ -1,7 +1,12 @@
 <mvc:View controllerName="apcinema.orders.controller.App"
     displayBlock="true"
     xmlns:mvc="sap.ui.core.mvc"
+    xmlns:f="sap.f"
     xmlns="sap.m">
+    <!-- sap.m.App gives the page the full height of the screen (no custom CSS needed) -->
     <App id="app">
+        <!-- The router puts the list in the begin column and the detail in the mid column;
+             the layout (one or two columns) comes from the JSON model appView -->
+        <f:FlexibleColumnLayout id="fcl" layout="{appView>/layout}" />
     </App>
 </mvc:View>

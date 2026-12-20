@@ -1,0 +1,8 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Panel headerText="{i18n>customer}">
+        <ObjectAttribute title="{i18n>name}" text="{customer/firstName} {customer/lastName}" />
+        <ObjectAttribute title="{i18n>email}" text="{customer/email}" />
+    </Panel>
+</core:FragmentDefinition>
