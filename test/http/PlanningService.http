@@ -76,6 +76,18 @@ GET {{server}}/odata/v4/planning/Screenings?$apply=groupby((hall/name),aggregate
 Authorization: Basic {{username}}:{{password}}
 
 
+### Sold tickets of My Octopus Teacher in Hall 4 on 12/03/2027 (35) -> 200
+# @name Screening_sold_tickets
+GET {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000012?$select=ID,startTime,soldTickets&$expand=movie($select=title),hall($select=name)
+Authorization: Basic {{username}}:{{password}}
+
+
+### Sold tickets of a screening without orders (0) -> 200
+# @name Screening_no_sold_tickets
+GET {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000016?$select=ID,startTime,soldTickets&$expand=movie($select=title),hall($select=name)
+Authorization: Basic {{username}}:{{password}}
+
+
 ### Plan a screening of Inside Out (95 minutes, endTime 19:35) -> 201
 # @name Screening_create_ok
 POST {{server}}/odata/v4/planning/Screenings

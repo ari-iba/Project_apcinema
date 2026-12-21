@@ -1,19 +1,16 @@
 import cds from '@sap/cds';
-import { hasStarted } from './screening-rules.js';
+import { hasStarted, countSoldTickets } from './screening-rules.js';
 
 async function readFreeSeats(screeningIDs) {
-  const { Screenings, OrderItems } = cds.entities('apcinema');
+  const { Screenings } = cds.entities('apcinema');
 
   const screenings = await SELECT.from(Screenings)
     .columns('ID', 'hall.capacity as capacity')
     .where({ ID: { in: screeningIDs } });
-  const tickets = await SELECT.from(OrderItems)
-    .columns('order.screening_ID as screening_ID', 'quantity')
-    .where({ 'order.screening_ID': { in: screeningIDs }, ticketType_code: { '!=': null } });
+  const soldTickets = await countSoldTickets(screeningIDs);
 
   const freeSeats = {};
-  for (const screening of screenings) freeSeats[screening.ID] = screening.capacity;
-  for (const ticket of tickets) freeSeats[ticket.screening_ID] -= ticket.quantity;
+  for (const screening of screenings) freeSeats[screening.ID] = screening.capacity - soldTickets[screening.ID];
   return freeSeats;
 }
 

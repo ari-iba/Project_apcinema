@@ -49,6 +49,18 @@ export async function planScreening(req, screening, duration, otherScreenings = 
   }
 }
 
+export async function countSoldTickets(screeningIDs) {
+  const { OrderItems } = cds.entities('apcinema');
+  const tickets = await SELECT.from(OrderItems)
+    .columns('order.screening_ID as screening_ID', 'quantity')
+    .where({ 'order.screening_ID': { in: screeningIDs }, ticketType_code: { '!=': null } });
+
+  const soldTickets = {};
+  for (const screeningID of screeningIDs) soldTickets[screeningID] = 0;
+  for (const ticket of tickets) soldTickets[ticket.screening_ID] += ticket.quantity;
+  return soldTickets;
+}
+
 async function hasTickets(screeningID) {
   const { OrderItems } = cds.entities('apcinema');
   const ticket = await SELECT.one.from(OrderItems)
