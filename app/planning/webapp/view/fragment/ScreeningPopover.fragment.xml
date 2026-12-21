@@ -8,6 +8,19 @@
         title="{movie/title}"
         class="sapUiContentPadding"
         placement="Auto">
+        <beginButton>
+            <Button
+                text="{i18n>edit}"
+                type="Emphasized"
+                visible="{ path: 'startTime', targetType: 'any', formatter: '.formatter.isFuture' }"
+                press=".onEditScreening" />
+        </beginButton>
+        <endButton>
+            <Button
+                text="{i18n>delete}"
+                visible="{ path: 'startTime', targetType: 'any', formatter: '.formatter.isFuture' }"
+                press=".onDeleteScreening" />
+        </endButton>
         <form:SimpleForm editable="false" layout="ResponsiveGridLayout" singleContainerFullSize="false">
             <Label text="{i18n>hall}" />
             <Text text="{hall/name}" />
