@@ -1,0 +1,24 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+
+    <ResponsivePopover
+        id="screeningPopover"
+        title="{movie/title}"
+        class="sapUiContentPadding"
+        placement="Auto">
+        <form:SimpleForm editable="false" layout="ResponsiveGridLayout" singleContainerFullSize="false">
+            <Label text="{i18n>hall}" />
+            <Text text="{hall/name}" />
+            <Label text="{i18n>date}" />
+            <Text text="{ path: 'startTime', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { pattern: 'dd/MM/yyyy' } }" />
+            <Label text="{i18n>startTime}" />
+            <Text text="{ path: 'startTime', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { pattern: 'HH:mm' } }" />
+            <Label text="{i18n>endTime}" />
+            <Text text="{ path: 'endTime', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { pattern: 'HH:mm' } }" />
+            <Label text="{i18n>soldTickets}" />
+            <Text text="{soldTickets}" />
+        </form:SimpleForm>
+    </ResponsivePopover>
+</core:FragmentDefinition>

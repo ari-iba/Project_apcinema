@@ -1,6 +1,43 @@
 <mvc:View controllerName="apcinema.planning.controller.Planning"
     xmlns:mvc="sap.ui.core.mvc"
+    xmlns:unified="sap.ui.unified"
     xmlns="sap.m">
     <Page id="page" title="{i18n>title}">
+        <PlanningCalendar
+            id="planningCalendar"
+            builtInViews="Week"
+            viewKey="dayView"
+            rows="{ path: '/Halls', sorter: { path: 'name' } }"
+            appointmentsVisualization="Filled"
+            appointmentSelect=".onAppointmentSelect"
+            showEmptyIntervalHeaders="false"
+            showWeekNumbers="true">
+            <toolbarContent>
+                <Title text="{i18n>calendarTitle}" titleStyle="H4" />
+            </toolbarContent>
+            <views>
+                <PlanningCalendarView
+                    key="dayView"
+                    intervalType="Hour"
+                    description="{i18n>dayView}"
+                    intervalsS="6"
+                    intervalsM="12"
+                    intervalsL="24" />
+            </views>
+            <rows>
+                <PlanningCalendarRow
+                    title="{name}"
+                    text="{ path: 'capacity', targetType: 'any', formatter: '.formatter.seats' }"
+                    appointments="{ path: 'screenings', templateShareable: false }">
+                    <appointments>
+                        <unified:CalendarAppointment
+                            startDate="{ path: 'startTime', type: 'sap.ui.model.odata.type.DateTimeOffset', targetType: 'object' }"
+                            endDate="{ path: 'endTime', type: 'sap.ui.model.odata.type.DateTimeOffset', targetType: 'object' }"
+                            title="{movie/title}"
+                            text="{ path: 'startTime', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { pattern: 'HH:mm' } } - { path: 'endTime', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { pattern: 'HH:mm' } }" />
+                    </appointments>
+                </PlanningCalendarRow>
+            </rows>
+        </PlanningCalendar>
     </Page>
 </mvc:View>
