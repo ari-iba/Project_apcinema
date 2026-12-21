@@ -1,19 +1,57 @@
 <mvc:View controllerName="apcinema.planning.controller.Planning"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:unified="sap.ui.unified"
+    xmlns:core="sap.ui.core"
     xmlns="sap.m">
     <Page id="page" title="{i18n>title}">
         <PlanningCalendar
             id="planningCalendar"
-            builtInViews="Week"
             viewKey="dayView"
-            rows="{ path: '/Halls', sorter: { path: 'name' } }"
+            rows="{
+                path: '/Halls',
+                sorter: { path: 'name' },
+                events: { change: '.onHallsChange' }
+            }"
             appointmentsVisualization="Filled"
             appointmentSelect=".onAppointmentSelect"
             showEmptyIntervalHeaders="false"
             showWeekNumbers="true">
             <toolbarContent>
                 <Title text="{i18n>calendarTitle}" titleStyle="H4" />
+                <ToolbarSpacer />
+                <Label text="{i18n>movie}" labelFor="movieComboBox" />
+                <ComboBox
+                    id="movieComboBox"
+                    width="14rem"
+                    placeholder="{i18n>findMovie}"
+                    selectedKey="{findMovie>/movie_ID}"
+                    valueStateText="{i18n>invalidMovie}"
+                    change=".onMovieChange"
+                    items="{ path: '/Movies', sorter: { path: 'title' } }">
+                    <core:Item key="{ID}" text="{title}" />
+                </ComboBox>
+                <Label text="{i18n>screening}" labelFor="screeningComboBox" />
+                <ComboBox
+                    id="screeningComboBox"
+                    width="18rem"
+                    placeholder="{i18n>chooseScreening}"
+                    enabled="{= !!${findMovie>/movie_ID} }"
+                    selectedKey="{findMovie>/screening_ID}"
+                    valueStateText="{i18n>invalidScreening}"
+                    change=".onScreeningChange"
+                    items="{
+                        path: '/Screenings',
+                        sorter: { path: 'startTime' },
+                        suspended: true,
+                        templateShareable: false
+                    }">
+                    <core:Item
+                        key="{ID}"
+                        text="{ parts: [{ path: 'startTime', targetType: 'any' }, 'hall/name'], formatter: '.formatter.screeningText' }" />
+                </ComboBox>
+                <Text
+                    text="{ path: 'findMovie>/screeningCount', formatter: '.formatter.screeningCount' }"
+                    visible="{= !!${findMovie>/movie_ID} }" />
             </toolbarContent>
             <views>
                 <PlanningCalendarView
@@ -23,6 +61,13 @@
                     intervalsS="6"
                     intervalsM="12"
                     intervalsL="24" />
+                <PlanningCalendarView
+                    key="weekView"
+                    intervalType="Day"
+                    description="{i18n>weekView}"
+                    intervalsS="7"
+                    intervalsM="7"
+                    intervalsL="7" />
             </views>
             <rows>
                 <PlanningCalendarRow

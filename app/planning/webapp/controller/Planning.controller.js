@@ -3,6 +3,7 @@ sap.ui.define([
     "sap/ui/core/date/UI5Date",
     "sap/ui/core/format/DateFormat",
     "sap/ui/core/Messaging",
+    "sap/ui/core/library",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/model/Sorter",
@@ -10,32 +11,109 @@ sap.ui.define([
     "sap/m/MessageBox",
     "sap/m/MessageToast",
     "../model/formatter"
-], (Controller, UI5Date, DateFormat, Messaging, Filter, FilterOperator, Sorter, JSONModel, MessageBox, MessageToast, formatter) => {
+], (Controller, UI5Date, DateFormat, Messaging, coreLibrary, Filter, FilterOperator, Sorter, JSONModel, MessageBox, MessageToast, formatter) => {
     "use strict";
+
+    const ValueState = coreLibrary.ValueState;
 
     return Controller.extend("apcinema.planning.controller.Planning", {
         formatter: formatter,
 
         onInit() {
             this.getView().setModel(new JSONModel(), "editScreening");
+            this.getView().setModel(new JSONModel({ movie_ID: "", screening_ID: "", screeningCount: 0 }), "findMovie");
+            const fnContains = (sTerm, oItem) => oItem.getText().toLowerCase().includes(sTerm.toLowerCase());
+            this.byId("movieComboBox").setFilterFunction(fnContains);
+            this.byId("screeningComboBox").setFilterFunction(fnContains);
 
             this._showDayOf(UI5Date.getInstance());
             this._showFirstScreeningDay();
         },
 
         async _showFirstScreeningDay() {
+            const aFuture = [new Filter("startTime", FilterOperator.GE, new Date().toISOString())];
+            const [oContext] = await this._requestScreenings(aFuture, 1);
+            if (oContext) {
+                this._showDayOf(UI5Date.getInstance(oContext.getProperty("startTime")));
+            }
+        },
+
+        async _requestScreenings(aFilters, iLength = Infinity) {
             const oBinding = this.getOwnerComponent().getModel().bindList(
                 "/Screenings",
                 null,
                 [new Sorter("startTime")],
-                [new Filter("startTime", FilterOperator.GE, new Date().toISOString())],
+                aFilters,
                 { $select: "ID,startTime" }
             );
+            return oBinding.requestContexts(0, iLength);
+        },
 
-            const [oContext] = await oBinding.requestContexts(0, 1);
-            if (oContext) {
-                this._showDayOf(UI5Date.getInstance(oContext.getProperty("startTime")));
+        _checkComboBox(oComboBox) {
+            const bInvalid = !oComboBox.getSelectedKey() && !!oComboBox.getValue();
+            oComboBox.setValueState(bInvalid ? ValueState.Error : ValueState.None);
+        },
+
+        async onMovieChange(oEvent) {
+            const oModel = this.getView().getModel("findMovie");
+            const sMovieId = oModel.getProperty("/movie_ID");
+
+            this._checkComboBox(oEvent.getSource());
+            oModel.setProperty("/screening_ID", "");
+            oModel.setProperty("/screeningCount", 0);
+            this._filterAppointments();
+
+            if (!sMovieId) {
+                return;
             }
+            const oMovieFilter = new Filter("movie_ID", FilterOperator.EQ, sMovieId);
+            const oBinding = this.byId("screeningComboBox").getBinding("items");
+            oBinding.filter([oMovieFilter]);
+            if (oBinding.isSuspended()) {
+                oBinding.resume();
+            }
+
+            const aContexts = await this._requestScreenings([oMovieFilter]);
+            oModel.setProperty("/screeningCount", aContexts.length);
+            if (aContexts.length === 0) {
+                MessageToast.show(this._getText("noScreenings"));
+                return;
+            }
+
+            const oNow = new Date();
+            const oTarget = aContexts.find(oContext => new Date(oContext.getProperty("startTime")) >= oNow)
+                ?? aContexts[aContexts.length - 1];
+            oModel.setProperty("/screening_ID", oTarget.getProperty("ID"));
+            this._showScreeningDay(oTarget.getProperty("startTime"));
+        },
+
+        onHallsChange() {
+            if (this.getView().getModel("findMovie").getProperty("/movie_ID")) {
+                this._filterAppointments();
+            }
+        },
+
+        _filterAppointments() {
+            const sMovieId = this.getView().getModel("findMovie").getProperty("/movie_ID");
+            const aFilters = sMovieId ? [new Filter("movie_ID", FilterOperator.EQ, sMovieId)] : [];
+
+            for (const oRow of this.byId("planningCalendar").getRows()) {
+                oRow.getBinding("appointments").filter(aFilters);
+            }
+        },
+
+        onScreeningChange(oEvent) {
+            const oComboBox = oEvent.getSource();
+
+            this._checkComboBox(oComboBox);
+            if (oComboBox.getSelectedItem()) {
+                this._showScreeningDay(oComboBox.getSelectedItem().getBindingContext().getProperty("startTime"));
+            }
+        },
+
+        _showScreeningDay(sStartTime) {
+            this.byId("planningCalendar").setViewKey("dayView");
+            this._showDayOf(UI5Date.getInstance(sStartTime));
         },
 
         _showDayOf(oDate) {
@@ -140,7 +218,19 @@ sap.ui.define([
         _afterChange(sTextKey) {
             this.byId("screeningPopover").close();
             this.byId("planningCalendar").getBinding("rows").refresh();
+            this._refreshScreeningList();
             MessageToast.show(this._getText(sTextKey));
+        },
+
+        async _refreshScreeningList() {
+            const oModel = this.getView().getModel("findMovie");
+            const sMovieId = oModel.getProperty("/movie_ID");
+            if (!sMovieId) {
+                return;
+            }
+            this.byId("screeningComboBox").getBinding("items").refresh();
+            const aContexts = await this._requestScreenings([new Filter("movie_ID", FilterOperator.EQ, sMovieId)]);
+            oModel.setProperty("/screeningCount", aContexts.length);
         },
 
         _showError(oError) {
