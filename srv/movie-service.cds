@@ -32,4 +32,9 @@ service MovieService {
   @readonly entity AgeRatings as projection on db.AgeRatings;
 
   @readonly entity MovieRatings as projection on db.MovieRatings;
+
+  type UserInfo {
+    isManager : Boolean;
+  }
+  function userInfo() returns UserInfo;
 }

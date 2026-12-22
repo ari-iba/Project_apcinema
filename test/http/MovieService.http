@@ -734,3 +734,15 @@ Authorization: Basic cashier:
 ### Without a user -> 401
 # @name Movies_no_user
 GET {{server}}/odata/v4/movies/Movies
+
+
+### User info of the manager (isManager true) -> 200
+# @name UserInfo_manager
+GET {{server}}/odata/v4/movies/userInfo()
+Authorization: Basic manager:
+
+
+### User info of the cashier (isManager false) -> 200
+# @name UserInfo_cashier
+GET {{server}}/odata/v4/movies/userInfo()
+Authorization: Basic cashier:

@@ -56,6 +56,8 @@ export class MovieService extends cds.ApplicationService {
       }
     });
 
+    this.on('userInfo', req => ({ isManager: req.user.is('Manager') }));
+
     return super.init();
   }
 }
