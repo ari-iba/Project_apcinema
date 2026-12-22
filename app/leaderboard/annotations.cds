@@ -1,0 +1,1 @@
+using LeaderboardService as service from '../../srv/leaderboard-service';

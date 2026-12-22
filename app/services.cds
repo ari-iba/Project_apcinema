@@ -4,3 +4,5 @@ using from './movies/annotations';
 using from './orders/annotations';
 
 using from './planning/annotations';
+
+using from './leaderboard/annotations';
