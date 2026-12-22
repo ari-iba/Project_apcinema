@@ -2,5 +2,46 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m">
     <Page id="page" title="{i18n>title}">
+        <Table id="leaderboardTable"
+            headerText="{i18n>tableTitle}"
+            items="{ path: '/Leaderboard', sorter: { path: 'rank' } }">
+            <columns>
+                <Column width="5rem">
+                    <Text text="{i18n>rank}"/>
+                </Column>
+                <Column>
+                    <Text text="{i18n>movieTitle}"/>
+                </Column>
+                <Column>
+                    <Text text="{i18n>avgRating}"/>
+                </Column>
+                <Column hAlign="End">
+                    <Text text="{i18n>reviewCount}"/>
+                </Column>
+                <Column>
+                    <Text text="{i18n>occupancy}"/>
+                </Column>
+            </columns>
+            <items>
+                <ColumnListItem>
+                    <Text text="{rank}"/>
+                    <Text text="{title}"/>
+                    <HBox alignItems="Center">
+                        <RatingIndicator
+                            displayOnly="true"
+                            iconSize="1rem"
+                            value="{ path: 'avgRating', targetType: 'float' }"
+                            visible="{= %{reviewCount} > 0 }"/>
+                        <Text class="sapUiTinyMarginBegin"
+                            text="{ parts: [{ path: 'avgRating', targetType: 'any' }, { path: 'reviewCount', targetType: 'any' }], formatter: '.formatter.rating' }"/>
+                    </HBox>
+                    <Text text="{reviewCount}"/>
+                    <ProgressIndicator
+                        percentValue="{ path: 'occupancy', targetType: 'float' }"
+                        displayValue="{ path: 'occupancy', targetType: 'any', formatter: '.formatter.occupancy' }"
+                        state="{ path: 'occupancy', targetType: 'float', formatter: '.formatter.occupancyState' }"/>
+                </ColumnListItem>
+            </items>
+        </Table>
     </Page>
 </mvc:View>
