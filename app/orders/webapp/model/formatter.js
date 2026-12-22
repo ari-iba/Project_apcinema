@@ -11,6 +11,10 @@ sap.ui.define([], () => {
                 case 5: return "Information";
                 default: return "None";
             }
+        },
+
+        seatList(aSeats) {
+            return (aSeats ?? []).map(oOrderSeat => oOrderSeat.seat.row + oOrderSeat.seat.number).join(", ");
         }
     };
 });

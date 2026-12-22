@@ -24,10 +24,11 @@ function countProducts(items) {
 
 export class OrderService extends cds.ApplicationService {
   init() {
-    const { Orders, OrderItems, Customers, Screenings, TicketTypes, Products } = this.entities;
+    const { Orders, OrderItems, OrderSeats, Seats, Customers, Screenings, TicketTypes, Products } = this.entities;
 
     this.before('CREATE', Orders, async req => {
       const { items, screening_ID } = req.data;
+      const seats = req.data.seats ?? [];
 
       if (!items?.length) {
         return req.reject(400, 'An order needs at least one item', 'items');
@@ -46,6 +47,9 @@ export class OrderService extends cds.ApplicationService {
       if (tickets.length === 0 && screening_ID) {
         return req.reject(400, 'A screening is only needed for tickets', 'screening_ID');
       }
+      if (tickets.length === 0 && seats.length > 0) {
+        return req.reject(400, 'Seats are only needed for tickets', 'seats');
+      }
       if (tickets.length > 0) {
         if (!screening_ID) {
           return req.reject(400, 'Choose a screening for the tickets', 'screening_ID');
@@ -59,9 +63,28 @@ export class OrderService extends cds.ApplicationService {
         }
 
         const quantity = tickets.reduce((sum, item) => sum + item.quantity, 0);
+        if (seats.length !== quantity) {
+          return req.reject(400, `Choose ${quantity} seats for ${quantity} tickets`, 'seats');
+        }
+        const seatIDs = seats.map(seat => seat.seat_ID);
+        if (new Set(seatIDs).size !== seatIDs.length) {
+          return req.reject(400, 'The same seat cannot be chosen twice', 'seats');
+        }
+        const hallSeats = await SELECT.from(Seats).where({ ID: { in: seatIDs }, hall_ID: screening.hall_ID });
+        if (hallSeats.length !== seatIDs.length) {
+          return req.reject(400, 'Every seat must exist in the hall of the screening', 'seats');
+        }
+
         const freeSeats = await readFreeSeats([screening_ID]);
         if (quantity > freeSeats[screening_ID]) {
           return req.reject(409, `Only ${freeSeats[screening_ID]} free seats left for this screening`, 'screening_ID');
+        }
+
+        const taken = await SELECT.one.from(OrderSeats)
+          .columns('seat.row as row', 'seat.number as number')
+          .where({ seat_ID: { in: seatIDs }, 'order.screening_ID': screening_ID });
+        if (taken) {
+          return req.reject(409, `Seat ${taken.row}${taken.number} is already taken`, 'seats');
         }
       }
 

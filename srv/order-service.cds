@@ -28,4 +28,6 @@ service OrderService {
 
   @readonly entity Movies as projection on db.Movies { ID, title, duration };
   @readonly entity Halls  as projection on db.Halls;
+  @readonly entity Seats  as projection on db.Seats;
+  @readonly entity OrderSeats as projection on db.OrderSeats;
 }

@@ -85,8 +85,13 @@ sap.ui.define([
                 snacksOnly: false,
                 movie_ID: "",
                 screening_ID: "",
+                hall_ID: "",
                 freeSeats: 0,
                 seatsError: "",
+                rows: [],
+                ticketCount: 0,
+                seatsInfo: "",
+                seatsOverview: "",
                 tickets: aTickets,
                 products: aProducts,
                 lines: [],
@@ -103,12 +108,10 @@ sap.ui.define([
             oDialog.open();
         },
 
-        // Finds the typed text anywhere in the item, not only at the start
         _containsFilter(sTerm, oItem) {
             return oItem.getText().toLowerCase().includes(sTerm.toLowerCase());
         },
 
-        // Free text that is not in the list gives no selected key
         _checkComboBox(oComboBox) {
             const bInvalid = !oComboBox.getSelectedKey() && !!oComboBox.getValue();
             oComboBox.setValueState(bInvalid ? ValueState.Error : ValueState.None);
@@ -122,7 +125,6 @@ sap.ui.define([
             return aContexts.map(oContext => ({ ...oContext.getObject(), quantity: 0 }));
         },
 
-        // The dialog is destroyed after closing, so the wizard starts empty at step 1 the next time
         onNewOrderAfterClose() {
             this.byId("newOrderDialog").destroy();
             this._pOrderDialog = null;
@@ -152,7 +154,6 @@ sap.ui.define([
             try {
                 await oContext.created();
             } catch {
-                // Rejected only when the customer was deleted, see onCustomerCreateCompleted
                 return;
             }
 
@@ -188,7 +189,6 @@ sap.ui.define([
 
             this._checkComboBox(oEvent.getSource());
             if (sMovieId) {
-                // Only the future screenings of the chosen movie
                 oBinding.filter([
                     new Filter("movie_ID", FilterOperator.EQ, sMovieId),
                     new Filter("startTime", FilterOperator.GT, new Date().toISOString())
@@ -200,23 +200,95 @@ sap.ui.define([
             this._clearScreening();
         },
 
-        onScreeningSelect(oEvent) {
+        async onScreeningSelect(oEvent) {
             const oModel = this.getView().getModel("newOrder");
             const oContext = oEvent.getParameter("listItem").getBindingContext();
 
             oModel.setProperty("/screening_ID", oContext.getProperty("ID"));
             oModel.setProperty("/freeSeats", oContext.getProperty("freeSeats"));
+            oModel.setProperty("/rows", []);
             this._discardProgress("screeningStep");
+            this._validateSteps();
+
+            oModel.setProperty("/hall_ID", await oContext.requestProperty("hall_ID"));
+            this._loadSeatPlan();
+        },
+
+        async _loadSeatPlan() {
+            const oModel = this.getView().getModel("newOrder");
+            const { screening_ID: sScreeningId, hall_ID: sHallId } = oModel.getData();
+            const oODataModel = this.getOwnerComponent().getModel();
+
+            const oSeatBinding = oODataModel.bindList("/Seats", null,
+                [new Sorter("row"), new Sorter("number")],
+                [new Filter("hall_ID", FilterOperator.EQ, sHallId)],
+                { $select: "ID,row,number" });
+            const oTakenBinding = oODataModel.bindList("/OrderSeats", null, [],
+                [new Filter("order/screening_ID", FilterOperator.EQ, sScreeningId)],
+                { $select: "seat_ID" });
+            const [aSeatContexts, aTakenContexts] = await Promise.all([
+                oSeatBinding.requestContexts(0, Infinity),
+                oTakenBinding.requestContexts(0, Infinity)
+            ]);
+
+            if (oModel.getProperty("/screening_ID") !== sScreeningId) {
+                return;
+            }
+
+            const aTakenIds = aTakenContexts.map(oContext => oContext.getProperty("seat_ID"));
+            const aRows = [];
+            for (const oContext of aSeatContexts) {
+                const oSeat = oContext.getObject();
+                if (aRows.at(-1)?.row !== oSeat.row) {
+                    aRows.push({ row: oSeat.row, seats: [] });
+                }
+                aRows.at(-1).seats.push({
+                    ID: oSeat.ID,
+                    number: oSeat.number,
+                    taken: aTakenIds.includes(oSeat.ID),
+                    selected: false
+                });
+            }
+            oModel.setProperty("/rows", aRows);
             this._validateSteps();
         },
 
-        // Without a screening there are no tickets
+        _getChosenSeats() {
+            const aRows = this.getView().getModel("newOrder").getProperty("/rows");
+            return aRows.flatMap(oRow => oRow.seats
+                .filter(oSeat => oSeat.selected)
+                .map(oSeat => ({ ID: oSeat.ID, label: oRow.row + oSeat.number })));
+        },
+
+        onSeatPress(oEvent) {
+            const oModel = this.getView().getModel("newOrder");
+            const sPath = oEvent.getSource().getBindingContext("newOrder").getPath();
+            const bSelected = oModel.getProperty(sPath + "/selected");
+
+            if (!bSelected && this._getChosenSeats().length >= oModel.getProperty("/ticketCount")) {
+                MessageToast.show(this._getText("noMoreSeats"));
+                return;
+            }
+            oModel.setProperty(sPath + "/selected", !bSelected);
+            this._discardProgress("itemsStep");
+            this._validateSteps();
+        },
+
+        _clearSeats() {
+            const oModel = this.getView().getModel("newOrder");
+            oModel.getProperty("/rows").forEach((oRow, i) => {
+                oRow.seats.forEach((_, j) => oModel.setProperty(`/rows/${i}/seats/${j}/selected`, false));
+            });
+        },
+
         _clearScreening() {
             const oModel = this.getView().getModel("newOrder");
 
             this.byId("screeningTable").removeSelections(true);
             oModel.setProperty("/screening_ID", "");
+            oModel.setProperty("/hall_ID", "");
             oModel.setProperty("/freeSeats", 0);
+            oModel.setProperty("/rows", []);
             oModel.getProperty("/tickets").forEach((_, i) => {
                 oModel.setProperty(`/tickets/${i}/quantity`, 0);
             });
@@ -224,12 +296,16 @@ sap.ui.define([
             this._validateSteps();
         },
 
+        onTicketQuantityChange() {
+            this._clearSeats();
+            this.onQuantityChange();
+        },
+
         onQuantityChange() {
             this._discardProgress("itemsStep");
             this._validateSteps();
         },
 
-        // A change in an earlier step hides the next steps, so they are checked again
         _discardProgress(sStepId) {
             const oWizard = this.byId("newOrderWizard");
             const oStep = this.byId(sStepId);
@@ -247,12 +323,16 @@ sap.ui.define([
             const iProducts = oData.products.reduce((iSum, oProduct) => iSum + oProduct.quantity, 0);
             const bEnoughSeats = !oData.screening_ID || iTickets <= oData.freeSeats;
             const bEnoughStock = oData.products.every(oProduct => oProduct.quantity <= oProduct.stock);
+            const iChosenSeats = this._getChosenSeats().length;
 
             oModel.setProperty("/seatsError", bEnoughSeats ? "" : this._getText("tooManyTickets", [oData.freeSeats]));
+            oModel.setProperty("/ticketCount", iTickets);
+            oModel.setProperty("/seatsInfo", this._getText("seatsChosen", [iChosenSeats, iTickets]));
 
             this._setStepValidated("customerStep", !!oData.customer_ID);
             this._setStepValidated("screeningStep", oData.snacksOnly || !!oData.screening_ID);
-            this._setStepValidated("itemsStep", iTickets + iProducts > 0 && bEnoughSeats && bEnoughStock);
+            this._setStepValidated("itemsStep",
+                iTickets + iProducts > 0 && bEnoughSeats && bEnoughStock && iChosenSeats === iTickets);
         },
 
         _setStepValidated(sStepId, bValidated) {
@@ -266,7 +346,6 @@ sap.ui.define([
             }
         },
 
-        // Only to show: the server calculates the real prices
         onOverviewActivate() {
             const oModel = this.getView().getModel("newOrder");
             const oData = oModel.getData();
@@ -284,13 +363,15 @@ sap.ui.define([
 
             oModel.setProperty("/lines", aLines);
             oModel.setProperty("/total", fTotal.toFixed(2));
+
+            const aLabels = this._getChosenSeats().map(oSeat => oSeat.label);
+            oModel.setProperty("/seatsOverview", aLabels.length ? this._getText("seatsOverview", [aLabels.join(", ")]) : "");
         },
 
         async onPlaceOrder() {
             const oDialog = this.byId("newOrderDialog");
             const oData = this.getView().getModel("newOrder").getData();
 
-            // No prices, total or currency: the server sets them
             const aItems = [
                 ...oData.tickets
                     .filter(oTicket => oTicket.quantity > 0)
@@ -302,16 +383,15 @@ sap.ui.define([
             const oOrder = { customer_ID: oData.customer_ID, items: aItems };
             if (oData.screening_ID) {
                 oOrder.screening_ID = oData.screening_ID;
+                oOrder.seats = this._getChosenSeats().map(oSeat => ({ seat_ID: oSeat.ID }));
             }
 
-            // Deep create: one POST with the order and its items
             const oContext = this.byId("ordersTable").getBinding("items").create(oOrder);
             oDialog.setBusy(true);
 
             try {
                 await oContext.created();
             } catch {
-                // Rejected only when the order was deleted, see onOrderCreateCompleted
                 return;
             }
 
@@ -329,16 +409,19 @@ sap.ui.define([
             }
             this._showCreateError(oEvent, "orderSaveFailed");
             this.byId("newOrderDialog")?.setBusy(false);
+
+            if (this.getView().getModel("newOrder").getProperty("/screening_ID")) {
+                this._discardProgress("itemsStep");
+                this._loadSeatPlan();
+            }
         },
 
-        // created() is not rejected when the backend refuses the data, so errors are handled here
         _showCreateError(oEvent, sFallbackKey) {
             const aMessages = Messaging.getMessageModel().getData();
             const sText = aMessages.map(oMessage => oMessage.getMessage()).join("\n");
             MessageBox.error(sText || this._getText(sFallbackKey));
             Messaging.removeAllMessages();
 
-            // Remove the refused entity, otherwise UI5 sends it again with the next request
             oEvent.getParameter("context").delete();
         },
 

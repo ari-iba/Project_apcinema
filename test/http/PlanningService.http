@@ -251,6 +251,10 @@ Authorization: Basic {{username}}:{{password}}
       "quantity": 2,
       "ticketType_code": "STANDARD"
     }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000101001" },
+    { "seat_ID": "90000000-0000-4000-8000-000000101002" }
   ]
 }
 

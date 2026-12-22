@@ -134,11 +134,39 @@
                                     value="{newOrder>quantity}"
                                     min="0"
                                     enabled="{= !!${newOrder>/screening_ID} }"
-                                    change=".onQuantityChange" />
+                                    change=".onTicketQuantityChange" />
                             </cells>
                         </ColumnListItem>
                     </items>
                 </Table>
+                <VBox
+                    id="seatPlan"
+                    class="sapUiMediumMarginTop"
+                    visible="{= !!${newOrder>/screening_ID} &amp;&amp; ${newOrder>/ticketCount} > 0 }">
+                    <Title text="{i18n>seatPlan}" />
+                    <Text id="seatsChosenText" text="{newOrder>/seatsInfo}" class="sapUiTinyMarginTop" />
+                    <HBox class="sapUiSmallMarginTop">
+                        <Button text="{i18n>seatFree}" class="sapUiTinyMarginEnd" />
+                        <Button text="{i18n>seatChosen}" type="Emphasized" class="sapUiTinyMarginEnd" />
+                        <Button text="{i18n>seatTaken}" enabled="false" />
+                    </HBox>
+                    <VBox alignItems="Center" class="sapUiSmallMarginTop">
+                        <Text text="{i18n>screen}" textAlign="Center" width="100%" class="sapUiSmallMarginBottom" />
+                        <VBox items="{ path: 'newOrder>/rows', templateShareable: false }">
+                            <HBox alignItems="Center">
+                                <Label text="{newOrder>row}" width="1.5rem" />
+                                <HBox items="{ path: 'newOrder>seats', templateShareable: false }">
+                                    <Button
+                                        text="{newOrder>number}"
+                                        width="2.75rem"
+                                        type="{= ${newOrder>selected} ? 'Emphasized' : 'Default' }"
+                                        enabled="{= !${newOrder>taken} }"
+                                        press=".onSeatPress" />
+                                </HBox>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </VBox>
                 <Table
                     id="productTable"
                     headerText="{i18n>snacks}"
@@ -194,6 +222,10 @@
                         </ColumnListItem>
                     </items>
                 </Table>
+                <Text
+                    text="{newOrder>/seatsOverview}"
+                    visible="{= !!${newOrder>/seatsOverview} }"
+                    class="sapUiSmallMarginTop" />
             </WizardStep>
         </Wizard>
         <endButton>

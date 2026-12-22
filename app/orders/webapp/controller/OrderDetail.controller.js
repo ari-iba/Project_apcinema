@@ -16,7 +16,17 @@ sap.ui.define([
 
         _onOrderMatched(oEvent) {
             const sOrderId = oEvent.getParameter("arguments").orderId;
-            this.getView().bindElement(`/Orders(${sOrderId})`);
+            this.getView().bindElement({
+                path: `/Orders(${sOrderId})`,
+                parameters: {
+                    $expand: {
+                        seats: {
+                            $expand: { seat: { $select: ["row", "number"] } },
+                            $orderby: "seat/row,seat/number"
+                        }
+                    }
+                }
+            });
         },
 
         async onPay() {

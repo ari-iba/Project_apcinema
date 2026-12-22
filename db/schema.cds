@@ -38,6 +38,14 @@ entity Halls : cuid {
   capacity   : Integer    @mandatory;
   screenings : Association to many Screenings
                  on screenings.hall = $self;
+  seats      : Association to many Seats
+                 on seats.hall = $self;
+}
+
+entity Seats : cuid {
+  hall   : Association to Halls @mandatory  @assert.target;
+  row    : String(1)            @mandatory;
+  number : Integer              @mandatory;
 }
 
 entity Movies : cuid, managed {
@@ -92,6 +100,8 @@ entity Orders : cuid, managed {
   status      : Association to OrderStatus default 'DRAFT' @readonly;
   items       : Composition of many OrderItems
                   on items.order = $self;
+  seats       : Composition of many OrderSeats
+                  on seats.order = $self;
 }
 
 entity OrderItems : cuid {
@@ -101,4 +111,9 @@ entity OrderItems : cuid {
   order      : Association to Orders      @mandatory;
   ticketType : Association to TicketTypes @assert.target;
   product    : Association to Products    @assert.target;
+}
+
+entity OrderSeats : cuid {
+  order : Association to Orders @mandatory;
+  seat  : Association to Seats  @mandatory  @assert.target;
 }
