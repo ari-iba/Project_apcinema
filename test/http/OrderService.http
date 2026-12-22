@@ -352,6 +352,14 @@ Authorization: Basic {{username}}:{{password}}
       "quantity": 2,
       "ticketType_code": "CHILD"
     }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000405004" },
+    { "seat_ID": "90000000-0000-4000-8000-000000405005" },
+    { "seat_ID": "90000000-0000-4000-8000-000000405006" },
+    { "seat_ID": "90000000-0000-4000-8000-000000405007" },
+    { "seat_ID": "90000000-0000-4000-8000-000000405008" },
+    { "seat_ID": "90000000-0000-4000-8000-000000404008" }
   ]
 }
 
@@ -375,6 +383,13 @@ Authorization: Basic {{username}}:{{password}}
       "quantity": 2,
       "ticketType_code": "CHILD"
     }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000405004" },
+    { "seat_ID": "90000000-0000-4000-8000-000000405005" },
+    { "seat_ID": "90000000-0000-4000-8000-000000405006" },
+    { "seat_ID": "90000000-0000-4000-8000-000000405007" },
+    { "seat_ID": "90000000-0000-4000-8000-000000405008" }
   ]
 }
 
@@ -405,6 +420,9 @@ Authorization: Basic {{username}}:{{password}}
       "unitPrice": 0.01,
       "subtotal": 0.01
     }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000107001" }
   ]
 }
 
@@ -523,6 +541,9 @@ Authorization: Basic {{username}}:{{password}}
       "quantity": 1,
       "product_ID": "60000000-0000-4000-8000-000000000004"
     }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000201001" }
   ]
 }
 
@@ -604,6 +625,9 @@ Authorization: Basic cashier:
       "quantity": 1,
       "product_ID": "60000000-0000-4000-8000-000000000004"
     }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000201002" }
   ]
 }
 
@@ -642,3 +666,156 @@ Authorization: Basic cashier:
 ### Without a user -> 401
 # @name Orders_no_user
 GET {{server}}/odata/v4/orders/Orders
+
+
+### Seats: 2 tickets with only 1 seat -> 400
+# @name Seats_count_wrong
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000002",
+  "screening_ID": "30000000-0000-4000-8000-000000000011",
+  "items": [
+    { "quantity": 2, "ticketType_code": "STANDARD" }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000304005" }
+  ]
+}
+
+
+### Seats: only snacks, with a seat -> 400
+# @name Seats_snacks_only
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000002",
+  "items": [
+    { "quantity": 1, "product_ID": "60000000-0000-4000-8000-000000000004" }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000304005" }
+  ]
+}
+
+
+### Seats: the same seat twice in one order -> 400
+# @name Seats_twice
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000002",
+  "screening_ID": "30000000-0000-4000-8000-000000000011",
+  "items": [
+    { "quantity": 2, "ticketType_code": "STANDARD" }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000304005" },
+    { "seat_ID": "90000000-0000-4000-8000-000000304005" }
+  ]
+}
+
+
+### Seats: a seat of Hall 1 for a screening in Hall 3 -> 400
+# @name Seats_other_hall
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000002",
+  "screening_ID": "30000000-0000-4000-8000-000000000011",
+  "items": [
+    { "quantity": 1, "ticketType_code": "STANDARD" }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000101001" }
+  ]
+}
+
+
+### Seats: a seat that does not exist -> 400
+# @name Seats_unknown
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000002",
+  "screening_ID": "30000000-0000-4000-8000-000000000011",
+  "items": [
+    { "quantity": 1, "ticketType_code": "STANDARD" }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000399999" }
+  ]
+}
+
+
+### Seats: 2 tickets with the free seats D5 and D6 in Hall 3 -> 201
+# @name Seats_order_ok
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "70000000-0000-4000-8000-000000000301",
+  "customer_ID": "50000000-0000-4000-8000-000000000002",
+  "screening_ID": "30000000-0000-4000-8000-000000000011",
+  "items": [
+    { "quantity": 2, "ticketType_code": "STANDARD" }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000304005" },
+    { "seat_ID": "90000000-0000-4000-8000-000000304006" }
+  ]
+}
+
+
+### Seats: D6 is already taken by the previous order -> 409
+# @name Seats_taken_new_order
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000003",
+  "screening_ID": "30000000-0000-4000-8000-000000000011",
+  "items": [
+    { "quantity": 2, "ticketType_code": "STANDARD" }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000304006" },
+    { "seat_ID": "90000000-0000-4000-8000-000000304007" }
+  ]
+}
+
+
+### Seats: F1 of The Dark Knight on 06/03/2027 is taken by a DRAFT order in the test data -> 409
+# @name Seats_taken_test_data
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000003",
+  "screening_ID": "30000000-0000-4000-8000-000000000009",
+  "items": [
+    { "quantity": 1, "ticketType_code": "STANDARD" }
+  ],
+  "seats": [
+    { "seat_ID": "90000000-0000-4000-8000-000000106001" }
+  ]
+}
+
+
+### Seats: taken seats of Close on 10/03/2027 (D5 and D6) -> 200
+# @name Seats_taken_list
+GET {{server}}/odata/v4/orders/OrderSeats?$filter=order/screening_ID eq 30000000-0000-4000-8000-000000000011&$expand=seat($select=row,number)
+Authorization: Basic {{username}}:{{password}}
