@@ -18,6 +18,10 @@
                         type: 'sap.ui.model.odata.type.DateTimeOffset',
                         formatOptions: { pattern: 'dd/MM/yyyy HH:mm' }
                     }" />
+                <ObjectAttribute
+                    title="{i18n>seats}"
+                    text="{ path: 'seats', targetType: 'any', formatter: '.formatter.seatList' }"
+                    visible="{= %{seats}.length > 0 }" />
             </attributes>
             <statuses>
                 <ObjectStatus
