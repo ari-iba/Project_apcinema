@@ -1,5 +1,5 @@
 @server=http://localhost:4004
-@username=alice
+@username=manager
 @password=
 
 
@@ -569,3 +569,76 @@ Authorization: Basic {{username}}:{{password}}
 # @name Customer_delete_orders
 DELETE {{server}}/odata/v4/orders/Customers/50000000-0000-4000-8000-000000000001
 Authorization: Basic {{username}}:{{password}}
+
+
+### Cashier: create a customer -> 201
+# @name Cashier_customer_create
+POST {{server}}/odata/v4/orders/Customers
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "ID": "50000000-0000-4000-8000-000000000201",
+  "firstName": "Box",
+  "lastName": "Office",
+  "email": "box.office@example.com"
+}
+
+
+### Cashier: order a ticket and a snack for the new customer (15.00) -> 201
+# @name Cashier_order_create
+POST {{server}}/odata/v4/orders/Orders
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "ID": "70000000-0000-4000-8000-000000000201",
+  "customer_ID": "50000000-0000-4000-8000-000000000201",
+  "screening_ID": "30000000-0000-4000-8000-000000000010",
+  "items": [
+    {
+      "quantity": 1,
+      "ticketType_code": "STANDARD"
+    },
+    {
+      "quantity": 1,
+      "product_ID": "60000000-0000-4000-8000-000000000004"
+    }
+  ]
+}
+
+
+### Cashier: pay the new order -> 200
+# @name Cashier_order_pay
+POST {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000201/OrderService.pay
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{}
+
+
+### Cashier: change an order -> 403
+# @name Cashier_order_update
+PATCH {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000201
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "customer_ID": "50000000-0000-4000-8000-000000000001"
+}
+
+
+### Cashier: change a customer -> 403
+# @name Cashier_customer_update
+PATCH {{server}}/odata/v4/orders/Customers/50000000-0000-4000-8000-000000000201
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "lastName": "Changed"
+}
+
+
+### Without a user -> 401
+# @name Orders_no_user
+GET {{server}}/odata/v4/orders/Orders

@@ -20,5 +20,20 @@
   "private": true,
   "workspaces": [
     "app/*"
-  ]
+  ],
+  "cds": {
+    "requires": {
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "manager": {
+            "roles": ["Manager"]
+          },
+          "cashier": {
+            "roles": ["Cashier"]
+          }
+        }
+      }
+    }
+  }
 }

@@ -1,11 +1,21 @@
 using { apcinema as db } from '../db/schema';
 
 @path: 'orders'
+@requires: ['Manager', 'Cashier']
 service OrderService {
+  @restrict: [
+    { grant: ['READ', 'CREATE', 'pay'], to: 'Cashier' },
+    { grant: '*', to: 'Manager' }
+  ]
   entity Orders    as projection on db.Orders
     actions {
       action pay() returns Orders;
     };
+
+  @restrict: [
+    { grant: ['READ', 'CREATE'], to: 'Cashier' },
+    { grant: '*', to: 'Manager' }
+  ]
   entity Customers as projection on db.Customers;
 
   @readonly entity Products    as projection on db.Products;

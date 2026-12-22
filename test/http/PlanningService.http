@@ -1,5 +1,5 @@
 @server=http://localhost:4004
-@username=alice
+@username=manager
 @password=
 
 
@@ -304,3 +304,55 @@ Authorization: Basic {{username}}:{{password}}
 # @name Screening_delete_orders
 DELETE {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000201
 Authorization: Basic {{username}}:{{password}}
+
+
+### Cashier: read screenings -> 200
+# @name Cashier_screenings_read
+GET {{server}}/odata/v4/planning/Screenings?$select=startTime,soldTickets
+Authorization: Basic cashier:
+
+
+### Cashier: plan a screening -> 403
+# @name Cashier_screening_create
+POST {{server}}/odata/v4/planning/Screenings
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "startTime": "2027-06-22T18:00:00Z",
+  "hall_ID": "10000000-0000-4000-8000-000000000003",
+  "movie_ID": "20000000-0000-4000-8000-000000000005"
+}
+
+
+### Cashier: move a future screening to 17:30 (new endTime 19:05) -> 200
+# @name Cashier_screening_move
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000201
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "startTime": "2027-06-15T17:30:00Z"
+}
+
+
+### Cashier: change a screening that has already started -> 409
+# @name Cashier_screening_started
+PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000001
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "startTime": "2027-06-16T18:00:00Z"
+}
+
+
+### Cashier: delete a future screening without orders -> 204
+# @name Cashier_screening_delete
+DELETE {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000202
+Authorization: Basic cashier:
+
+
+### Without a user -> 401
+# @name Planning_no_user
+GET {{server}}/odata/v4/planning/Screenings

@@ -1,5 +1,5 @@
 @server=http://localhost:4004
-@username=alice
+@username=manager
 @password=
 
 
@@ -664,3 +664,73 @@ Authorization: Basic {{username}}:{{password}}
   "comment": "Rating out of range.",
   "reviewerName": "Tester"
 }
+
+
+### Cashier: read movies -> 200
+# @name Cashier_movies_read
+GET {{server}}/odata/v4/movies/Movies?$select=title
+Authorization: Basic cashier:
+
+
+### Cashier: add a review for Inside Out -> 201
+# @name Cashier_review_create
+POST {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000005/reviews
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "rating": 4,
+  "comment": "Entered at the box office.",
+  "reviewerName": "Visitor"
+}
+
+
+### Cashier: create a movie with its first screening -> 403
+# @name Cashier_movie_create
+POST {{server}}/odata/v4/movies/Movies
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "ID": "20000000-0000-4000-8000-000000000201",
+  "title": "Cashier Movie",
+  "duration": 90,
+  "genre_code": "COMEDY",
+  "language_code": "EN",
+  "country_code": "BE",
+  "ageRating_code": "AL",
+  "screenings": [
+    {
+      "startTime": "2027-06-20T18:00:00Z",
+      "hall_ID": "10000000-0000-4000-8000-000000000003"
+    }
+  ]
+}
+
+
+### Cashier: change the title of a movie -> 403
+# @name Cashier_movie_update
+PATCH {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000004
+Content-Type: application/json
+Authorization: Basic cashier:
+
+{
+  "title": "Changed by the cashier"
+}
+
+
+### Cashier: delete a movie -> 403
+# @name Cashier_movie_delete
+DELETE {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000007
+Authorization: Basic cashier:
+
+
+### Cashier: delete a review -> 403
+# @name Cashier_review_delete
+DELETE {{server}}/odata/v4/movies/Reviews/40000000-0000-4000-8000-000000000001
+Authorization: Basic cashier:
+
+
+### Without a user -> 401
+# @name Movies_no_user
+GET {{server}}/odata/v4/movies/Movies

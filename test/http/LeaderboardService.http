@@ -1,5 +1,5 @@
 @server=http://localhost:4004
-@username=alice
+@username=manager
 @password=
 
 
@@ -68,3 +68,14 @@ Authorization: Basic {{username}}:{{password}}
 # @name Leaderboard_after_review
 GET {{server}}/odata/v4/leaderboard/Leaderboard/20000000-0000-4000-8000-000000000006
 Authorization: Basic {{username}}:{{password}}
+
+
+### Cashier: read the leaderboard -> 200
+# @name Cashier_leaderboard_read
+GET {{server}}/odata/v4/leaderboard/Leaderboard?$orderby=rank asc
+Authorization: Basic cashier:
+
+
+### Without a user -> 401
+# @name Leaderboard_no_user
+GET {{server}}/odata/v4/leaderboard/Leaderboard
