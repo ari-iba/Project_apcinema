@@ -14,13 +14,7 @@ sap.ui.define([], () => {
         },
 
         occupancyState(fValue) {
-            if (fValue >= 50) {
-                return "Success";
-            }
-            if (fValue >= 20) {
-                return "Warning";
-            }
-            return "None";
+            return fValue >= 75 ? "Success" : "None";
         }
     };
 });

@@ -32,12 +32,6 @@
                         icon="sap-icon://sort"
                         tooltip="{i18n>sortTooltip}"
                         press=".onSortPress" />
-                    <Button
-                        id="newOrderButton"
-                        text="{i18n>newOrder}"
-                        icon="sap-icon://add"
-                        type="Emphasized"
-                        press=".onNewOrder" />
                 </OverflowToolbar>
             </headerToolbar>
             <columns>
@@ -65,5 +59,17 @@
                 </ColumnListItem>
             </items>
         </Table>
+
+        <footer>
+            <OverflowToolbar design="Transparent">
+                <ToolbarSpacer />
+                <Button
+                    id="newOrderButton"
+                    text="{i18n>newOrder}"
+                    icon="sap-icon://add"
+                    type="Emphasized"
+                    press=".onNewOrder" />
+            </OverflowToolbar>
+        </footer>
     </Page>
 </mvc:View>

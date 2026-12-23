@@ -29,33 +29,41 @@
                     constraints: { minimum: 1, maximum: 600 }
                 }" />
             <Label text="{i18n>genre}" required="true" />
-            <Select
-                forceSelection="false"
+            <ComboBox
+                id="genreComboBox"
                 selectedKey="{newMovie>/genre_code}"
+                valueStateText="{i18n>invalidChoice}"
+                change=".onComboBoxChange"
                 items="{ path: '/Genres', sorter: { path: 'name' } }">
                 <core:Item key="{code}" text="{name}" />
-            </Select>
+            </ComboBox>
             <Label text="{i18n>language}" required="true" />
-            <Select
-                forceSelection="false"
+            <ComboBox
+                id="languageComboBox"
                 selectedKey="{newMovie>/language_code}"
+                valueStateText="{i18n>invalidChoice}"
+                change=".onComboBoxChange"
                 items="{ path: '/Languages', sorter: { path: 'name' } }">
                 <core:Item key="{code}" text="{name}" />
-            </Select>
+            </ComboBox>
             <Label text="{i18n>country}" required="true" />
-            <Select
-                forceSelection="false"
+            <ComboBox
+                id="countryComboBox"
                 selectedKey="{newMovie>/country_code}"
+                valueStateText="{i18n>invalidChoice}"
+                change=".onComboBoxChange"
                 items="{ path: '/Countries', sorter: { path: 'name' }, length: 500 }">
                 <core:Item key="{code}" text="{name}" />
-            </Select>
+            </ComboBox>
             <Label text="{i18n>ageRating}" required="true" />
-            <Select
-                forceSelection="false"
+            <ComboBox
+                id="ageRatingComboBox"
                 selectedKey="{newMovie>/ageRating_code}"
+                valueStateText="{i18n>invalidChoice}"
+                change=".onComboBoxChange"
                 items="{ path: '/AgeRatings', sorter: { path: 'code' } }">
                 <core:Item key="{code}" text="{name}" />
-            </Select>
+            </ComboBox>
 
             <core:Title text="{i18n>firstScreeningSection}" />
             <Label text="{i18n>hall}" required="true" />

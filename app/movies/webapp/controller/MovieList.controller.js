@@ -5,11 +5,14 @@ sap.ui.define([
     "sap/ui/model/Sorter",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/Messaging",
+    "sap/ui/core/library",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
     "../model/formatter"
-], (Controller, Filter, FilterOperator, Sorter, JSONModel, Messaging, MessageBox, MessageToast, formatter) => {
+], (Controller, Filter, FilterOperator, Sorter, JSONModel, Messaging, coreLibrary, MessageBox, MessageToast, formatter) => {
     "use strict";
+
+    const ValueState = coreLibrary.ValueState;
 
     return Controller.extend("apcinema.movies.controller.MovieList", {
         formatter: formatter,
@@ -109,7 +112,26 @@ sap.ui.define([
                 name: "apcinema.movies.view.fragment.NewMovieDialog"
             });
             const oDialog = await this._pMovieDialog;
+            for (const sId of ["genreComboBox", "languageComboBox", "countryComboBox", "ageRatingComboBox"]) {
+                const oComboBox = this.byId(sId);
+                oComboBox.setFilterFunction(this._containsFilter);
+                // The dialog is reused: remove typed text that was not in the list
+                oComboBox.setValue("");
+                oComboBox.setValueState(ValueState.None);
+            }
             oDialog.open();
+        },
+
+        // Finds the typed text anywhere in the item, not only at the start
+        _containsFilter(sTerm, oItem) {
+            return oItem.getText().toLowerCase().includes(sTerm.toLowerCase());
+        },
+
+        // Free text that is not in the list gives no selected key
+        onComboBoxChange(oEvent) {
+            const oComboBox = oEvent.getSource();
+            const bInvalid = !oComboBox.getSelectedKey() && !!oComboBox.getValue();
+            oComboBox.setValueState(bInvalid ? ValueState.Error : ValueState.None);
         },
 
         async onSaveMovie() {
