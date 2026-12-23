@@ -1,6 +1,6 @@
 @server=http://localhost:4004
 @username=manager
-@password=
+@password=manager123
 
 
 ### Products with their stock criticality -> 200
@@ -36,6 +36,12 @@ Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {}
+
+
+### The new product got the default currency (currency_code EUR) -> 200
+# @name Product_default_currency
+GET {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)?$select=name,currency_code
+Authorization: Basic {{username}}:{{password}}
 
 
 ### Edit the product: create a draft of the active product -> 201
@@ -133,7 +139,7 @@ Authorization: Basic {{username}}:{{password}}
 ### Cashier: read products in AdminService -> 403
 # @name Cashier_admin_read
 GET {{server}}/odata/v4/admin/Products
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 
 ### Without a user -> 401

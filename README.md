@@ -52,6 +52,7 @@ The test data contain past screenings in December 2026 and future screenings in 
 | OrderService | http://localhost:4004/odata/v4/orders |
 | PlanningService | http://localhost:4004/odata/v4/planning |
 | LeaderboardService | http://localhost:4004/odata/v4/leaderboard |
+| AdminService | http://localhost:4004/odata/v4/admin |
 
 Add `/$metadata` to a service URL to see its entities.
 
@@ -66,7 +67,7 @@ Authentication is mocked. Log in with one of these users:
 
 These are test users for local development only (mocked authentication in `package.json`), not real accounts.
 
-The cashier cannot create movies or screenings, and cannot change or delete movies, orders or customers (403). The button "New movie" is hidden for the cashier.
+The cashier cannot create movies or screenings, cannot change or delete movies, orders or customers, and cannot use the stock management (403). The button "New movie" is hidden for the cashier.
 
 Without a login every service answers 401; a user without one of the two roles gets 403.
 
@@ -80,6 +81,7 @@ The HTTP tests are in `test/http/`, one file per service:
 - `OrderService.http`
 - `PlanningService.http`
 - `LeaderboardService.http`
+- `AdminService.http`
 
 Run them with the VS Code extension **REST Client**: start `cds watch`, open a file and click "Send Request" above a request. The title of each test ends with the expected status, for example `-> 409`.
 
@@ -93,6 +95,7 @@ Besides the core of the assignment, the project contains these extensions:
 2. **`pay()` action:** a new order starts as DRAFT; the bound action `pay()` changes it to PAID (a second payment gives 409).
 3. **Find movie in the planning:** choose a movie in the Screening Planning to show only its screenings, jump to its next screening and choose one of its screenings from a list.
 4. **Seat selection:** every hall has seats (rows × seats per row); step 3 of the order wizard shows a seat plan where you choose one seat per ticket; taken seats cannot be chosen; the order detail shows the chosen seats.
+5. **Stock management:** only the manager can manage the products (name, price, stock) in `AdminService`, a Fiori Elements screen with draft: changes are saved in a draft and only become active after "Save". The list shows the stock in red (0), orange (1–10) or green (more than 10). New products get the currency EUR. Open it from http://localhost:4004 → AdminService → Products → Fiori preview.
 
 ## Project structure
 
