@@ -15,7 +15,8 @@
     "watch-movies": "cds watch --open apcinema.movies/index.html?sap-ui-xx-viewCache=false --livereload false",
     "watch-orders": "cds watch --open apcinema.orders/index.html?sap-ui-xx-viewCache=false --livereload false",
     "watch-planning": "cds watch --open apcinema.planning/index.html?sap-ui-xx-viewCache=false --livereload false",
-    "watch-leaderboard": "cds watch --open apcinema.leaderboard/index.html?sap-ui-xx-viewCache=false --livereload false"
+    "watch-leaderboard": "cds watch --open apcinema.leaderboard/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-stock": "cds watch --open apcinema.stock/index.html?sap-ui-xx-viewCache=false --livereload false"
   },
   "private": true,
   "workspaces": [
@@ -28,14 +29,21 @@
         "users": {
           "manager": {
             "password": "manager123",
-            "roles": ["Manager"]
+            "roles": [
+              "Manager"
+            ]
           },
           "cashier": {
             "password": "cashier123",
-            "roles": ["Cashier"]
+            "roles": [
+              "Cashier"
+            ]
           }
         }
       }
     }
-  }
+  },
+  "sapux": [
+    "app/stock"
+  ]
 }
