@@ -1,6 +1,6 @@
 @server=http://localhost:4004
 @username=manager
-@password=
+@password=manager123
 
 
 ### Orders
@@ -596,7 +596,7 @@ Authorization: Basic {{username}}:{{password}}
 # @name Cashier_customer_create
 POST {{server}}/odata/v4/orders/Customers
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "ID": "50000000-0000-4000-8000-000000000201",
@@ -610,7 +610,7 @@ Authorization: Basic cashier:
 # @name Cashier_order_create
 POST {{server}}/odata/v4/orders/Orders
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "ID": "70000000-0000-4000-8000-000000000201",
@@ -636,7 +636,7 @@ Authorization: Basic cashier:
 # @name Cashier_order_pay
 POST {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000201/OrderService.pay
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {}
 
@@ -645,7 +645,7 @@ Authorization: Basic cashier:
 # @name Cashier_order_update
 PATCH {{server}}/odata/v4/orders/Orders/70000000-0000-4000-8000-000000000201
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "customer_ID": "50000000-0000-4000-8000-000000000001"
@@ -656,7 +656,7 @@ Authorization: Basic cashier:
 # @name Cashier_customer_update
 PATCH {{server}}/odata/v4/orders/Customers/50000000-0000-4000-8000-000000000201
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "lastName": "Changed"

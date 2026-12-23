@@ -27,9 +27,11 @@
         "kind": "mocked",
         "users": {
           "manager": {
+            "password": "manager123",
             "roles": ["Manager"]
           },
           "cashier": {
+            "password": "cashier123",
             "roles": ["Cashier"]
           }
         }

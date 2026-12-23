@@ -1,6 +1,6 @@
 @server=http://localhost:4004
 @username=manager
-@password=
+@password=manager123
 
 
 ### Movies
@@ -669,14 +669,14 @@ Authorization: Basic {{username}}:{{password}}
 ### Cashier: read movies -> 200
 # @name Cashier_movies_read
 GET {{server}}/odata/v4/movies/Movies?$select=title
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 
 ### Cashier: add a review for Inside Out -> 201
 # @name Cashier_review_create
 POST {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000005/reviews
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "rating": 4,
@@ -689,7 +689,7 @@ Authorization: Basic cashier:
 # @name Cashier_movie_create
 POST {{server}}/odata/v4/movies/Movies
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "ID": "20000000-0000-4000-8000-000000000201",
@@ -712,7 +712,7 @@ Authorization: Basic cashier:
 # @name Cashier_movie_update
 PATCH {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000004
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "title": "Changed by the cashier"
@@ -722,13 +722,13 @@ Authorization: Basic cashier:
 ### Cashier: delete a movie -> 403
 # @name Cashier_movie_delete
 DELETE {{server}}/odata/v4/movies/Movies/20000000-0000-4000-8000-000000000007
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 
 ### Cashier: delete a review -> 403
 # @name Cashier_review_delete
 DELETE {{server}}/odata/v4/movies/Reviews/40000000-0000-4000-8000-000000000001
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 
 ### Without a user -> 401
@@ -736,13 +736,19 @@ Authorization: Basic cashier:
 GET {{server}}/odata/v4/movies/Movies
 
 
+### Wrong password -> 401
+# @name Movies_wrong_password
+GET {{server}}/odata/v4/movies/Movies
+Authorization: Basic manager:wrong
+
+
 ### User info of the manager (isManager true) -> 200
 # @name UserInfo_manager
 GET {{server}}/odata/v4/movies/userInfo()
-Authorization: Basic manager:
+Authorization: Basic manager:manager123
 
 
 ### User info of the cashier (isManager false) -> 200
 # @name UserInfo_cashier
 GET {{server}}/odata/v4/movies/userInfo()
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123

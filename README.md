@@ -57,12 +57,14 @@ Add `/$metadata` to a service URL to see its entities.
 
 ## Users and roles
 
-Authentication is mocked. Log in with one of these users and leave the password **empty**:
+Authentication is mocked. Log in with one of these users:
 
-| User | Role | Allowed |
-|---|---|---|
-| `manager` | Manager | Everything |
-| `cashier` | Cashier | Read everything; create orders and pay them; create customers; add reviews; change and delete **future** screenings |
+| User | Password | Role | What they can do |
+|---|---|---|---|
+| `manager` | `manager123` | Manager | Everything |
+| `cashier` | `cashier123` | Cashier | Read everything; create orders and pay them; create customers; add reviews; change and delete **future** screenings |
+
+These are test users for local development only (mocked authentication in `package.json`), not real accounts.
 
 The cashier cannot create movies or screenings, and cannot change or delete movies, orders or customers (403). The button "New movie" is hidden for the cashier.
 

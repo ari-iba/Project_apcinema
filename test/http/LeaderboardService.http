@@ -1,6 +1,6 @@
 @server=http://localhost:4004
 @username=manager
-@password=
+@password=manager123
 
 
 ### Leaderboard, best movie first -> 200
@@ -73,7 +73,7 @@ Authorization: Basic {{username}}:{{password}}
 ### Cashier: read the leaderboard -> 200
 # @name Cashier_leaderboard_read
 GET {{server}}/odata/v4/leaderboard/Leaderboard?$orderby=rank asc
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 
 ### Without a user -> 401
