@@ -1,6 +1,6 @@
 @server=http://localhost:4004
 @username=manager
-@password=
+@password=manager123
 
 
 ### Screenings
@@ -313,14 +313,14 @@ Authorization: Basic {{username}}:{{password}}
 ### Cashier: read screenings -> 200
 # @name Cashier_screenings_read
 GET {{server}}/odata/v4/planning/Screenings?$select=startTime,soldTickets
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 
 ### Cashier: plan a screening -> 403
 # @name Cashier_screening_create
 POST {{server}}/odata/v4/planning/Screenings
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "startTime": "2027-06-22T18:00:00Z",
@@ -333,7 +333,7 @@ Authorization: Basic cashier:
 # @name Cashier_screening_move
 PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000201
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "startTime": "2027-06-15T17:30:00Z"
@@ -344,7 +344,7 @@ Authorization: Basic cashier:
 # @name Cashier_screening_started
 PATCH {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000001
 Content-Type: application/json
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 {
   "startTime": "2027-06-16T18:00:00Z"
@@ -354,7 +354,7 @@ Authorization: Basic cashier:
 ### Cashier: delete a future screening without orders -> 204
 # @name Cashier_screening_delete
 DELETE {{server}}/odata/v4/planning/Screenings/30000000-0000-4000-8000-000000000202
-Authorization: Basic cashier:
+Authorization: Basic cashier:cashier123
 
 
 ### Without a user -> 401
