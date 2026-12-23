@@ -1,0 +1,141 @@
+@server=http://localhost:4004
+@username=manager
+@password=
+
+
+### Products with their stock criticality -> 200
+# @name Products_read
+GET {{server}}/odata/v4/admin/Products?$select=name,price,stock,stockCriticality
+Authorization: Basic {{username}}:{{password}}
+
+
+### Nachos (5 in stock) has criticality 2 (orange) -> 200
+# @name Product_low_stock
+GET {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000005,IsActiveEntity=true)?$select=name,stock,stockCriticality
+Authorization: Basic {{username}}:{{password}}
+
+
+### Create a new product as a draft -> 201
+# @name Product_create_draft
+POST {{server}}/odata/v4/admin/Products
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "60000000-0000-4000-8000-000000000901",
+  "name": "Test candy",
+  "price": 3.00,
+  "stock": 20
+}
+
+
+### Activate the new product: the active product is created -> 201
+# @name Product_create_activate
+POST {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=false)/AdminService.draftActivate
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{}
+
+
+### Edit the product: create a draft of the active product -> 201
+# @name Product_edit
+POST {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)/AdminService.draftEdit
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "PreserveChanges": true
+}
+
+
+### Negative stock in the draft is kept, with a message in DraftMessages -> 200
+# @name Product_draft_negative_stock
+PATCH {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=false)
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "stock": -5
+}
+
+
+### Save the draft with negative stock -> 400
+# @name Product_activate_negative_stock
+POST {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=false)/AdminService.draftActivate
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{}
+
+
+### Change the stock in the draft to 8 -> 200
+# @name Product_draft_stock
+PATCH {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=false)
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "stock": 8
+}
+
+
+### Before saving, the active product still has stock 20 -> 200
+# @name Product_active_before_save
+GET {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)?$select=stock
+Authorization: Basic {{username}}:{{password}}
+
+
+### Save the draft -> 200
+# @name Product_activate
+POST {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=false)/AdminService.draftActivate
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{}
+
+
+### The active product now has stock 8 and criticality 2 (orange) -> 200
+# @name Product_active_after_save
+GET {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)?$select=stock,stockCriticality
+Authorization: Basic {{username}}:{{password}}
+
+
+### The new stock is also used by OrderService (stock 8) -> 200
+# @name Product_stock_in_orders
+GET {{server}}/odata/v4/orders/Products/60000000-0000-4000-8000-000000000901
+Authorization: Basic {{username}}:{{password}}
+
+
+### Create a product with price 0 as a draft -> 201
+# @name Product_price_0_draft
+POST {{server}}/odata/v4/admin/Products
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "60000000-0000-4000-8000-000000000902",
+  "name": "Free candy",
+  "price": 0,
+  "stock": 10
+}
+
+
+### Save a product with price 0 -> 400
+# @name Product_price_0_activate
+POST {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000902,IsActiveEntity=false)/AdminService.draftActivate
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{}
+
+
+### Cashier: read products in AdminService -> 403
+# @name Cashier_admin_read
+GET {{server}}/odata/v4/admin/Products
+Authorization: Basic cashier:
+
+
+### Without a user -> 401
+# @name Admin_no_user
+GET {{server}}/odata/v4/admin/Products

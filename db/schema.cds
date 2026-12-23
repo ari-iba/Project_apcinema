@@ -86,7 +86,7 @@ entity Customers : cuid, managed {
 
 entity Products : cuid, managed {
   name     : String(100)   @mandatory;
-  price    : Decimal(9, 2) @mandatory;
+  price    : Decimal(9, 2) @mandatory  @assert.range: [(0), _];
   stock    : Integer       @mandatory  @assert.range: [0, 9999];
   currency : Currency;
 }
