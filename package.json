@@ -29,21 +29,14 @@
         "users": {
           "manager": {
             "password": "manager123",
-            "roles": [
-              "Manager"
-            ]
+            "roles": ["Manager"]
           },
           "cashier": {
             "password": "cashier123",
-            "roles": [
-              "Cashier"
-            ]
+            "roles": ["Cashier"]
           }
         }
       }
     }
-  },
-  "sapux": [
-    "app/stock"
-  ]
+  }
 }

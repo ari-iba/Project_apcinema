@@ -1,6 +1,6 @@
 # APCinema
 
-School project for the course ERP Applications (AP Hogeschool): a small cinema management system with one SAP CAP backend (Node.js, SQLite) and four freestyle SAPUI5 apps.
+School project for the course ERP Applications (AP Hogeschool): a small cinema management system with one SAP CAP backend (Node.js, SQLite) and four freestyle SAPUI5 apps, plus a Fiori Elements app for the stock (extension).
 
 | App | What it does |
 |---|---|
@@ -41,8 +41,9 @@ The test data contain past screenings in December 2026 and future screenings in 
 | Order Management | http://localhost:4004/apcinema.orders/index.html |
 | Screening Planning | http://localhost:4004/apcinema.planning/index.html |
 | Box Office Leaderboard | http://localhost:4004/apcinema.leaderboard/index.html |
+| Stock Management | http://localhost:4004/apcinema.stock/index.html |
 
-`npm run watch-movies`, `watch-orders`, `watch-planning` and `watch-leaderboard` start the server and open the app in the browser.
+`npm run watch-movies`, `watch-orders`, `watch-planning`, `watch-leaderboard` and `watch-stock` start the server and open the app in the browser.
 
 ## Services
 
@@ -95,7 +96,7 @@ Besides the core of the assignment, the project contains these extensions:
 2. **`pay()` action:** a new order starts as DRAFT; the bound action `pay()` changes it to PAID (a second payment gives 409).
 3. **Find movie in the planning:** choose a movie in the Screening Planning to show only its screenings, jump to its next screening and choose one of its screenings from a list.
 4. **Seat selection:** every hall has seats (rows × seats per row); step 3 of the order wizard shows a seat plan where you choose one seat per ticket; taken seats cannot be chosen; the order detail shows the chosen seats.
-5. **Stock management:** only the manager can manage the products (name, price, stock) in `AdminService`, a Fiori Elements screen with draft: changes are saved in a draft and only become active after "Save". The list shows the stock in red (0), orange (1–10) or green (more than 10). New products get the currency EUR. Open it from http://localhost:4004 → AdminService → Products → Fiori preview.
+5. **Stock management:** only the manager can manage the products (name, price, stock) in `AdminService`, a Fiori Elements screen with draft: changes are saved in a draft and only become active after "Save". The list shows the stock in red (0), orange (1–10) or green (more than 10). New products get the currency EUR. Open it at http://localhost:4004/apcinema.stock/index.html.
 
 ## Project structure
 
@@ -103,5 +104,5 @@ Besides the core of the assignment, the project contains these extensions:
 |---|---|
 | `db/` | Data model (`schema.cds`), leaderboard view (`leaderboard.cds`) and test data (`data/*.csv`) |
 | `srv/` | Services (`*.cds`) and their handlers (`*.js`); the rules for screenings are shared in `screening-rules.js` |
-| `app/` | The four SAPUI5 apps |
+| `app/` | The four freestyle SAPUI5 apps and the Fiori Elements app `stock` |
 | `test/http/` | HTTP tests per service |
