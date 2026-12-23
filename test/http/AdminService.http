@@ -136,9 +136,76 @@ Authorization: Basic {{username}}:{{password}}
 {}
 
 
-### Cashier: read products in AdminService -> 403
+### Cashier: read products in AdminService -> 200
 # @name Cashier_admin_read
-GET {{server}}/odata/v4/admin/Products
+GET {{server}}/odata/v4/admin/Products?$select=name,stock,stockCriticality
+Authorization: Basic cashier:cashier123
+
+
+### Cashier: edit the product (create a draft) -> 201
+# @name Cashier_product_edit
+POST {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)/AdminService.draftEdit
+Content-Type: application/json
+Authorization: Basic cashier:cashier123
+
+{
+  "PreserveChanges": true
+}
+
+
+### Cashier: change the stock in the draft to 50 -> 200
+# @name Cashier_draft_stock
+PATCH {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=false)
+Content-Type: application/json
+Authorization: Basic cashier:cashier123
+
+{
+  "stock": 50
+}
+
+
+### Cashier: change the price in the draft -> 403
+# @name Cashier_draft_price
+PATCH {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=false)
+Content-Type: application/json
+Authorization: Basic cashier:cashier123
+
+{
+  "price": 1.00
+}
+
+
+### Cashier: save the draft -> 200
+# @name Cashier_product_save
+POST {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=false)/AdminService.draftActivate
+Content-Type: application/json
+Authorization: Basic cashier:cashier123
+
+{}
+
+
+### Cashier: the active product now has stock 50 and still price 3.00 -> 200
+# @name Cashier_product_after_save
+GET {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)?$select=price,stock
+Authorization: Basic cashier:cashier123
+
+
+### Cashier: create a product -> 403
+# @name Cashier_product_create
+POST {{server}}/odata/v4/admin/Products
+Content-Type: application/json
+Authorization: Basic cashier:cashier123
+
+{
+  "name": "Cashier candy",
+  "price": 2.00,
+  "stock": 10
+}
+
+
+### Cashier: delete a product -> 403
+# @name Cashier_product_delete
+DELETE {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)
 Authorization: Basic cashier:cashier123
 
 

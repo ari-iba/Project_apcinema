@@ -20,6 +20,13 @@ export class AdminService extends cds.ApplicationService {
       }
     });
 
+    this.before('PATCH', Products.drafts, req => {
+      if (req.user.is('Manager')) return;
+      if ('name' in req.data || 'price' in req.data) {
+        return req.reject(403, 'A cashier can only change the stock');
+      }
+    });
+
     return super.init();
   }
 }

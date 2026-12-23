@@ -64,11 +64,11 @@ Authentication is mocked. Log in with one of these users:
 | User | Password | Role | What they can do |
 |---|---|---|---|
 | `manager` | `manager123` | Manager | Everything |
-| `cashier` | `cashier123` | Cashier | Read everything; create orders and pay them; create customers; add reviews; change and delete **future** screenings |
+| `cashier` | `cashier123` | Cashier | Read everything; create orders and pay them; create customers; add reviews; change and delete **future** screenings; restock products (change the stock only) |
 
 These are test users for local development only (mocked authentication in `package.json`), not real accounts.
 
-The cashier cannot create movies or screenings, cannot change or delete movies, orders or customers, and cannot use the stock management (403). The button "New movie" is hidden for the cashier.
+The cashier cannot create movies or screenings, cannot change or delete movies, orders or customers, and cannot create or delete products or change their name or price (403). The button "New movie" is hidden for the cashier.
 
 Without a login every service answers 401; a user without one of the two roles gets 403.
 
@@ -96,7 +96,7 @@ Besides the core of the assignment, the project contains these extensions:
 2. **`pay()` action:** a new order starts as DRAFT; the bound action `pay()` changes it to PAID (a second payment gives 409).
 3. **Find movie in the planning:** choose a movie in the Screening Planning to show only its screenings, jump to its next screening and choose one of its screenings from a list.
 4. **Seat selection:** every hall has seats (rows × seats per row); step 3 of the order wizard shows a seat plan where you choose one seat per ticket; taken seats cannot be chosen; the order detail shows the chosen seats.
-5. **Stock management:** only the manager can manage the products (name, price, stock) in `AdminService`, a Fiori Elements screen with draft: changes are saved in a draft and only become active after "Save". The list shows the stock in red (0), orange (1–10) or green (more than 10). New products get the currency EUR. Open it at http://localhost:4004/apcinema.stock/index.html.
+5. **Stock management:** the manager manages the products (name, price, stock) in `AdminService`; the cashier can only change the stock, because the employee who restocks also registers it. It is a Fiori Elements screen with draft: changes are saved in a draft and only become active after "Save". The list shows the stock in red (0), orange (1–10) or green (more than 10). New products get the currency EUR. Open it at http://localhost:4004/apcinema.stock/index.html.
 
 ## Project structure
 
