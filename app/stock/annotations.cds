@@ -1,10 +1,13 @@
 using AdminService as service from '../../srv/admin-service';
 
 annotate service.Products with {
-  name @title: 'Name';
+  name  @title: 'Name'  @Common.FieldControl: fieldControl;
+  price @Common.FieldControl: fieldControl;
 };
 
 annotate service.Products with @(
+  UI.CreateHidden     : { $edmJson: { $Not: { $Path: '/UserInfo/isManager' } } },
+  UI.DeleteHidden     : { $edmJson: { $Not: { $Path: '/UserInfo/isManager' } } },
   UI.LineItem         : [
     { Value: name, Label: 'Name' },
     { Value: price, Label: 'Price' },

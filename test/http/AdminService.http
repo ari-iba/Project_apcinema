@@ -190,6 +190,34 @@ GET {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,I
 Authorization: Basic cashier:cashier123
 
 
+### Cashier: change the price on the active product, without a draft -> 403
+# @name Cashier_active_price
+PATCH {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)
+Content-Type: application/json
+Authorization: Basic cashier:cashier123
+
+{
+  "price": 1.00
+}
+
+
+### Cashier: change the stock on the active product, without a draft -> 200
+# @name Cashier_active_stock
+PATCH {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)
+Content-Type: application/json
+Authorization: Basic cashier:cashier123
+
+{
+  "stock": 60
+}
+
+
+### Cashier: the active product now has stock 60 and still price 3.00 -> 200
+# @name Cashier_active_after_patch
+GET {{server}}/odata/v4/admin/Products(ID=60000000-0000-4000-8000-000000000901,IsActiveEntity=true)?$select=price,stock
+Authorization: Basic cashier:cashier123
+
+
 ### Cashier: create a product -> 403
 # @name Cashier_product_create
 POST {{server}}/odata/v4/admin/Products
